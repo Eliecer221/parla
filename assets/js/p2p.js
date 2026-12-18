@@ -197,6 +197,7 @@
     camBtn.setAttribute('aria-pressed', 'false');
     camBtn.querySelector('.ms').textContent = 'videocam';
     camBtn.disabled = false;
+    refreshBalance();
   };
 
   const cleanup = () => {

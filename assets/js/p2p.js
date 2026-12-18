@@ -14,11 +14,13 @@
       preparing: 'Preparando cámara y micrófono…',
       waiting: 'Esperando a que entre alguien…',
       connecting: 'Conectando…',
-      connected: 'Conectado · 5 min gratis',
+      connected: 'Conectado · {m} min gratis',
       free: 'gratis',
       after: 'después',
       min: 'min',
       earning: 'ganando',
+      paidGuest: 'Pagando 20 monedas/min',
+      paidHost: 'Ganando 20 monedas/min',
       insufficient: 'Saldo insuficiente. Recarga monedas para seguir.',
       coins: 'monedas',
       ended: 'Llamada finalizada',
@@ -41,11 +43,13 @@
       preparing: 'Getting camera and microphone ready…',
       waiting: 'Waiting for someone to join…',
       connecting: 'Connecting…',
-      connected: 'Connected · 5 min free',
+      connected: 'Connected · {m} min free',
       free: 'free',
       after: 'after',
       min: 'min',
       earning: 'earning',
+      paidGuest: 'Paying 20 coins/min',
+      paidHost: 'Earning 20 coins/min',
       insufficient: 'Not enough coins. Top up to keep talking.',
       coins: 'coins',
       ended: 'Call ended',
@@ -273,7 +277,7 @@
     controls.hidden = false;
     billingEl.hidden = false;
     updateBilling();
-    setStatus(t('connected'));
+    setStatus(t('connected').replace('{m}', Math.round(freeWindow() / 60)));
     startTimer();
     const play = remoteVideo.play();
     if (play && typeof play.catch === 'function') play.catch(() => {});

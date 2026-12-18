@@ -39,12 +39,11 @@
     return null;
   };
 
-  const freeSeconds = () => {
-    if (location.search.includes('p2ptest')) return 20;
-    return promoFor() ? HOLIDAY_FREE_SECONDS : REGULAR_FREE_SECONDS;
-  };
+  const windowSeconds = () => (promoFor() ? HOLIDAY_FREE_SECONDS : REGULAR_FREE_SECONDS);
 
-  const minutes = () => Math.round(freeSeconds() / 60);
+  const freeSeconds = () => (location.search.includes('p2ptest') ? 20 : windowSeconds());
+
+  const minutes = () => Math.round(windowSeconds() / 60);
 
   const copy = {
     es: {

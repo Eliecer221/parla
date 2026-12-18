@@ -270,7 +270,7 @@
 
   const I18N_EN = {
     'Voz y video · +18': 'Voice & video · 18+',
-    'Cobrar': 'Charge',
+    'Cobrar': 'Earnings',
     'Tarifas': 'Rates',
     'Explorar': 'Explore',
     'Llamadas': 'Calls',

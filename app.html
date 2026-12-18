@@ -924,6 +924,11 @@
 
       <p class="p2p__lobby-status" id="p2pLobbyStatus" role="status" aria-live="polite" hidden></p>
 
+      <p class="p2p__hint" id="p2pAdminNote" hidden>
+        <span class="ms" aria-hidden="true">verified_user</span>
+        <span>Cuenta administrativa: todas tus llamadas son libres.</span>
+      </p>
+
       <p class="p2p__note">
         <span class="ms" aria-hidden="true">lock</span>
         <span data-promo-note>Cifrado E2E: Parla no escucha ni graba. 5 min gratis por conexión; después, 20/min.</span>
@@ -1012,10 +1017,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-<script src="assets/js/promos.js?v=116"></script>
+<script src="assets/js/promos.js?v=119"></script>
 <script src="assets/js/vendor/peerjs.min.js"></script>
-<script src="assets/js/app.js?v=116"></script>
-<script src="assets/js/p2p.js?v=116"></script>
+<script src="assets/js/app.js?v=119"></script>
+<script src="assets/js/p2p.js?v=119"></script>
 <script>
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

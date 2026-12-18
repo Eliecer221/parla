@@ -22,7 +22,7 @@ Los `<script>` de `app.html` llevan `?v=NNN`: súbelo en cada despliegue o los n
 
 `state.wallet` empieza vacío y se llena en la hoja `sheetWallet` (Perfil → Wallet USDC → Conectar dirección), con validación `/^0x[a-fA-F0-9]{40}$/`. `renderWallet()` pinta la forma corta con `shortAddr()` o el texto "Conectar dirección" / "Sin dirección" según idioma. Retirar USDC y copiar abren la hoja si no hay dirección. El panel de administración muestra la dirección completa con botón de copiar.
 
-`isAdmin()` compara `state.email` con `ADMIN_EMAIL` y `state.wallet` con `ADMIN_WALLET` (`0xb8ae095350e8b141204b4bd61894be08efed54fc`), así que entrar con esa dirección Polygon desbloquea el panel, igual que el diseño de acceso sin contraseña. Los retiros siguen siendo simulados: no hay firma ni transferencia real.
+`isAdmin()` compara `state.email` con `ADMIN_EMAIL` y `state.wallet` con `ADMIN_WALLET` (`0xb8ae095350e8b141204b4bd61894be08efed54fc`), así que entrar con esa dirección Polygon desbloquea el panel, igual que el diseño de acceso sin contraseña. Los retiros siguen siendo simulados: no hay firma ni transferencia real. La cuenta administrativa no paga llamadas: `window.ParlaApp.isAdmin()` expone `isAdmin()` y tanto `updateCallClock` (llamadas a anfitriones) como `billMinute`/`updateBilling` de `assets/js/p2p.js` lo consultan para no descontar monedas; el lobby P2P y la barra de cobro muestran "Cuenta administrativa" en lugar de la ventana gratis. Como anfitrión sí se sigue cobrando la ganancia normal.
 
 ## Cuenta / correo
 

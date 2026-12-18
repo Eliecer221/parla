@@ -9,6 +9,8 @@
   const freeWindow = () => (window.ParlaPromos ? window.ParlaPromos.freeSeconds() : 300);
   const RATE = 20;
 
+  const isAdmin = () => Boolean(window.ParlaApp && typeof window.ParlaApp.isAdmin === 'function' && window.ParlaApp.isAdmin());
+
   const rateFor = () => (role === 'host' && window.ParlaApp && window.ParlaApp.netRate
     ? window.ParlaApp.netRate(RATE)
     : RATE);
@@ -43,6 +45,13 @@
       mediaFallback: 'Seguimos solo con audio.',
       camUnavailable: 'Este dispositivo no tiene cámara.',
       connectFail: 'No pudimos conectar la llamada. Revisa tu red: si estás con VPN o datos móviles, prueba sin VPN o desde otra red.',
+      adminFree: 'Llamada libre · cuenta administrativa',
+      adminRate: 'sin coste',
+      adminNote: 'Cuenta administrativa: todas tus llamadas son libres.',
+      adminHeroTitle: 'Llamadas P2P libres en tu cuenta',
+      adminHeroDesc: 'Tu cuenta administrativa no paga minutos y no tiene ventana gratis: habla lo que quieras en voz o video.',
+      adminHint: 'Comparte el código. La llamada empieza sola y no se cobra ningún minuto.',
+      adminE2eNote: 'Cifrado E2E: Parla no escucha ni graba. Tu cuenta administrativa no paga minutos.',
     },
     en: {
       preparing: 'Getting camera and microphone ready…',
@@ -73,6 +82,13 @@
       mediaFallback: 'Continuing with audio only.',
       camUnavailable: 'This device has no camera.',
       connectFail: 'We could not connect the call. Check your network: if you are on a VPN or mobile data, try without the VPN or from another network.',
+      adminFree: 'Free call · admin account',
+      adminRate: 'no charge',
+      adminNote: 'Admin account: all your calls are free.',
+      adminHeroTitle: 'Free P2P calls on your account',
+      adminHeroDesc: 'Your admin account pays no per-minute fees and has no free window: talk as long as you want in voice or video.',
+      adminHint: 'Share the code. The call starts on its own and no minute is charged.',
+      adminE2eNote: 'E2E encrypted: Parla does not listen or record. Your admin account pays no minutes.',
     },
   };
 
@@ -92,6 +108,7 @@
   const placeholderText = $('#p2pPlaceholderText');
   const statusEl = $('#p2pStatus');
   const lobbyStatus = $('#p2pLobbyStatus');
+  const adminNote = $('#p2pAdminNote');
   const billingEl = $('#p2pBilling');
   const billingLabel = $('#p2pBillingLabel');
   const billingRate = $('#p2pBillingRate');
@@ -103,6 +120,19 @@
   const camBtn = $('[data-p2p-cam]');
   const tabs = Array.from(screen.querySelectorAll('[data-p2p-tab]'));
   const panes = Array.from(screen.querySelectorAll('[data-p2p-pane]'));
+
+  const lobbyCopy = {
+    title: screen.querySelector('[data-promo-title]'),
+    desc: screen.querySelector('[data-promo-desc]'),
+    hints: Array.from(screen.querySelectorAll('[data-promo-create-hint],[data-promo-join-hint]')),
+    note: screen.querySelector('[data-promo-note]'),
+  };
+  const baseCopy = {
+    title: lobbyCopy.title ? lobbyCopy.title.textContent : '',
+    desc: lobbyCopy.desc ? lobbyCopy.desc.textContent : '',
+    hints: lobbyCopy.hints.map((el) => el.textContent),
+    note: lobbyCopy.note ? lobbyCopy.note.textContent : '',
+  };
 
   let peer = null;
   let call = null;
@@ -272,6 +302,7 @@
   };
 
   const billMinute = () => {
+    if (isAdmin()) return true;
     if (role === 'guest') {
       const paid = window.ParlaApp && window.ParlaApp.spendCoins(RATE, 'Llamada P2P · 1 min');
       if (!paid) {
@@ -287,6 +318,13 @@
   };
 
   const updateBilling = () => {
+    if (isAdmin()) {
+      billingEl.dataset.state = 'admin';
+      billingLabel.textContent = t('adminFree');
+      billingRate.textContent = t('adminRate');
+      billingBar.style.width = '100%';
+      return;
+    }
     const free = freeWindow();
     if (seconds < free) {
       const left = free - seconds;
@@ -570,6 +608,22 @@
     screen.hidden = false;
     document.body.classList.add('p2p-open');
     setTab(tabName === 'join' ? 'join' : 'create');
+    if (adminNote) {
+      const admin = isAdmin();
+      adminNote.hidden = !admin;
+      adminNote.lastElementChild.textContent = t('adminNote');
+      if (admin) {
+        if (lobbyCopy.title) lobbyCopy.title.textContent = t('adminHeroTitle');
+        if (lobbyCopy.desc) lobbyCopy.desc.textContent = t('adminHeroDesc');
+        if (lobbyCopy.note) lobbyCopy.note.textContent = t('adminE2eNote');
+        lobbyCopy.hints.forEach((el) => { el.textContent = t('adminHint'); });
+      } else {
+        if (lobbyCopy.title) lobbyCopy.title.textContent = baseCopy.title;
+        if (lobbyCopy.desc) lobbyCopy.desc.textContent = baseCopy.desc;
+        if (lobbyCopy.note) lobbyCopy.note.textContent = baseCopy.note;
+        lobbyCopy.hints.forEach((el, index) => { el.textContent = baseCopy.hints[index]; });
+      }
+    }
     refreshBalance();
     if (tabName === 'join') joinInput.focus();
     if (window.location.hash !== '#p2p') history.replaceState(null, '', '#p2p');

@@ -479,6 +479,8 @@
     'Duración': 'Duration',
     'Saldo': 'Balance',
     'Aprovechaste tu primer minuto gratis.': 'You used your free first minute.',
+    'Cuenta administrativa · libre': 'Admin account · free',
+    'Cuenta administrativa · llamada sin coste.': 'Admin account · this call was free.',
     'Listo': 'Done',
     'Llamar de nuevo': 'Call again',
     'No se descontaron monedas en esta llamada.': 'No coins were deducted on this call.',
@@ -1282,6 +1284,7 @@
     els.adminBody.innerHTML = `
       <div class="manual-hero">
         <p class="body-md muted">${en ? 'Administration session' : 'Sesión de administración'}: <strong>${byEmail ? ADMIN_EMAIL : state.wallet}</strong>.</p>
+        <p class="label-sm success">${en ? 'Admin account: all calls are free, voice and video, P2P included.' : 'Cuenta administrativa: todas las llamadas son libres, voz y video, incluidas las P2P.'}</p>
         <div class="manual-facts">
           <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(callVolume)}</span><span class="label-sm muted">${en ? 'call volume' : 'volumen de llamadas'}</span></div>
           <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(hostPaid)}</span><span class="label-sm muted">${en ? 'paid to hosts' : 'pagado a anfitriones'}</span></div>
@@ -1557,7 +1560,7 @@
     call.elapsed = Math.max(0, (now - call.startedAt) / 1000);
 
     const billable = Math.max(0, call.elapsed - call.freeSeconds);
-    if (billable > call.billedSeconds) {
+    if (!isAdmin() && billable > call.billedSeconds) {
       const delta = billable - call.billedSeconds;
       call.cost += (delta / 60) * call.rate;
       call.billedSeconds = billable;
@@ -1568,7 +1571,10 @@
     els.callCost.textContent = fmtOne(call.cost);
 
     const freeLeft = call.host.freeFirst ? Math.max(0, call.freeSeconds - call.elapsed) : 0;
-    if (freeLeft > 0.5) {
+    if (isAdmin()) {
+      els.callFreeNote.hidden = false;
+      els.callFreeNote.textContent = t('Cuenta administrativa · libre');
+    } else if (freeLeft > 0.5) {
       els.callFreeNote.hidden = false;
       els.callFreeNote.textContent = `${t('Gratis')} · ${mmss(freeLeft)}`;
     } else {
@@ -1616,8 +1622,13 @@
     els.callAiBadge.hidden = !host.ai;
     els.callRateBadge.textContent = `${host.rate}/min`;
     els.callCost.textContent = '0,0';
-    els.callFreeNote.hidden = !host.freeFirst;
-    if (host.freeFirst) els.callFreeNote.textContent = `${t('Gratis')} · 01:00`;
+    if (isAdmin()) {
+      els.callFreeNote.hidden = false;
+      els.callFreeNote.textContent = t('Cuenta administrativa · libre');
+    } else {
+      els.callFreeNote.hidden = !host.freeFirst;
+      if (host.freeFirst) els.callFreeNote.textContent = `${t('Gratis')} · 01:00`;
+    }
 
     els.btnMute.setAttribute('aria-pressed', 'false');
     els.btnMute.querySelector('.ms').textContent = 'mic';
@@ -1707,7 +1718,8 @@
     $('#summaryBalance').textContent = fmtInt(state.balance);
 
     let note = `${t('Se descontaron')} ${fmtInt(cost)} ${t('monedas')} ${t('de tu saldo.')}`;
-    if (cost === 0 && host.freeFirst) note = t('Aprovechaste tu primer minuto gratis.');
+    if (isAdmin()) note = t('Cuenta administrativa · llamada sin coste.');
+    else if (cost === 0 && host.freeFirst) note = t('Aprovechaste tu primer minuto gratis.');
     else if (cost === 0) note = t('No se descontaron monedas en esta llamada.');
     $('#summaryNote').textContent = note;
   };
@@ -2424,6 +2436,7 @@
 
   window.ParlaApp = {
     getBalance: () => state.balance,
+    isAdmin: () => isAdmin(),
     spendCoins: (amount, title) => {
       if (!Number.isFinite(amount) || amount <= 0) return false;
       if (state.balance < amount) return false;

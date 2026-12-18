@@ -2368,3 +2368,159 @@ body.p2p-open { overflow: hidden; }
 }
 .p2p__billing[data-state="paid"] .p2p__billing-label { color: #FFB599; }
 .p2p__billing[data-state="paid"] .p2p__billing-track span { background: var(--secondary-container); }
+
+/* ---------- Promo (referral) & ad banners ---------- */
+.promo-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.promo-banner--ref {
+  background: color-mix(in srgb, var(--secondary-container) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--secondary-container) 30%, var(--outline-variant));
+}
+
+.promo-banner__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.promo-banner__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  background: var(--secondary-container);
+  color: #2A0C00;
+  flex: 0 0 auto;
+}
+
+.promo-banner__icon .ms { font-size: 20px; }
+
+.promo-banner__copy { flex: 1; min-width: 0; }
+
+.promo-banner__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+  letter-spacing: -0.1px;
+  color: var(--on-surface);
+}
+
+.promo-banner__sub {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+.promo-banner__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--on-surface-variant);
+  flex: 0 0 auto;
+}
+
+.promo-banner__close .ms { font-size: 18px; }
+
+.promo-banner__close:hover { background: color-mix(in srgb, var(--on-surface) 6%, transparent); }
+
+.promo-banner__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.promo-banner__actions .btn { min-height: 40px; }
+
+.ad-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--outline-variant);
+  border-radius: var(--r-lg);
+  background: var(--surface-1);
+}
+
+.ad-banner__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ad-banner__label {
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.ad-banner__close {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: var(--on-surface-variant);
+}
+
+.ad-banner__close .ms { font-size: 17px; }
+
+.ad-banner__close:hover { background: color-mix(in srgb, var(--on-surface) 6%, transparent); }
+
+.ad-banner__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ad-banner__mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-md);
+  background: var(--primary-soft);
+  color: var(--primary);
+  flex: 0 0 auto;
+}
+
+.ad-banner__mark .ms { font-size: 18px; }
+
+[data-theme="dark"] .ad-banner__mark {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.ad-banner__title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 800;
+  letter-spacing: -0.1px;
+  color: var(--on-surface);
+}
+
+.ad-banner__text {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+.ad-banner__cta { align-self: flex-start; }

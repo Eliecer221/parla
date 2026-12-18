@@ -74,6 +74,23 @@
             <button class="btn btn--secondary btn--sm" type="button" data-p2p-open="join">Unirme</button>
           </div>
         </div>
+
+        <section class="promo-banner promo-banner--ref" id="referralBanner" aria-label="Invita a Parla">
+          <div class="promo-banner__head">
+            <span class="promo-banner__icon" aria-hidden="true"><span class="ms ms--fill">monetization_on</span></span>
+            <div class="promo-banner__copy">
+              <h2 class="promo-banner__title">Invita y ganen 60 monedas</h2>
+              <p class="promo-banner__sub">Tu amigo empieza con 60 monedas y tú también.</p>
+            </div>
+            <button class="promo-banner__close" type="button" data-dismiss-banner="referral" aria-label="Cerrar invitación">
+              <span class="ms" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="promo-banner__actions">
+            <button class="btn btn--primary btn--sm js-invite-share" type="button">Invitar</button>
+            <button class="btn btn--secondary btn--sm js-invite-copy" type="button">Copiar enlace</button>
+          </div>
+        </section>
         <div class="section-head">
           <h1 class="title-md" id="explorarTitle">Personas en línea</h1>
           <span class="ai-hint">
@@ -183,9 +200,9 @@
             </div>
           </div>
           <div class="invite-card__row">
-            <span class="invite-card__code mono" id="inviteCode">PARLA-0000</span>
-            <button class="btn btn--secondary btn--sm" type="button" id="inviteCopy">Copiar</button>
-            <button class="btn btn--primary btn--sm" type="button" id="inviteShare">Compartir</button>
+            <span class="invite-card__code mono js-invite-code" id="inviteCode">PARLA-0000</span>
+            <button class="btn btn--secondary btn--sm js-invite-copy" type="button" id="inviteCopy">Copiar</button>
+            <button class="btn btn--primary btn--sm js-invite-share" type="button" id="inviteShare">Compartir</button>
           </div>
         </div>
         <div class="section-head section-head--stack">

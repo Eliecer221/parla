@@ -228,6 +228,8 @@
     videoRate: 35,
     theme: 'light',
     lang: 'es',
+    adsOff: false,
+    refBannerClosed: false,
     topic: 'todos',
     callFilter: 'todas',
     selectedPack: 300,
@@ -330,6 +332,15 @@
     'Cifrado E2E: Parla no escucha ni graba. 5 min gratis por conexión; después, 20/min.': 'E2E encrypted: Parla does not listen or record. 5 free minutes per connection; then 20/min.',
     'Invita y ganen 60 monedas': 'Invite friends, both get 60 coins',
     'Comparte tu enlace. Tu amigo empieza con 60 monedas y tú también.': 'Share your link. Your friend starts with 60 coins and so do you.',
+    'Tu amigo empieza con 60 monedas y tú también.': 'Your friend starts with 60 coins and so do you.',
+    'Invitar': 'Invite',
+    'Copiar enlace': 'Copy link',
+    'Publicidad': 'Ad',
+    'Habla sin cortes': 'Talk without limits',
+    'Recarga 300 monedas por $2,85 y sigue la conversación.': 'Top up 300 coins for $2.85 and keep talking.',
+    'Ver paquetes': 'See packs',
+    'Llamadas P2P': 'P2P calls',
+    'Cifradas E2E. Después, 20/min.': 'E2E-encrypted. Then 20/min.',
     'hora local': 'local time',
     'Escuchar saludo': 'Hear hello',
     'Detener saludo': 'Stop hello',
@@ -497,6 +508,7 @@
 
   const els = {
     hostToggle: $('#hostToggle'),
+    refBanner: $('#referralBanner'),
     hostStatus: $('#hostStatus'),
     hostStatusTitle: $('#hostStatusTitle'),
     hostStatusSub: $('#hostStatusSub'),
@@ -738,13 +750,33 @@
     window.speechSynthesis.speak(utterance);
   };
 
+  const adBanner = () => `
+    <aside class="ad-banner" aria-label="Publicidad">
+      <div class="ad-banner__top">
+        <span class="ad-banner__label">Publicidad</span>
+        <button class="ad-banner__close" type="button" data-ad-dismiss aria-label="Ocultar anuncio">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="ad-banner__body">
+        <span class="ad-banner__mark" aria-hidden="true"><span class="ms ms--fill">payments</span></span>
+        <div>
+          <h3 class="ad-banner__title">Habla sin cortes</h3>
+          <p class="ad-banner__text">Recarga 300 monedas por $2,85 y sigue la conversación.</p>
+        </div>
+      </div>
+      <button class="btn btn--secondary btn--sm ad-banner__cta" type="button" data-open="recharge">Ver paquetes</button>
+    </aside>`;
+
   const renderFeed = () => {
     const list = state.topic === 'todos'
       ? HOSTS
       : HOSTS.filter((h) => h.topics.includes(state.topic));
+    const cards = list.map(hostCard);
+    if (!state.adsOff && cards.length > 2) cards.splice(2, 0, adBanner());
 
-    els.feed.innerHTML = list.length
-      ? list.map(hostCard).join('')
+    els.feed.innerHTML = cards.length
+      ? cards.join('')
       : `<p class="feed-empty">${t('No hay personas en línea con este tema ahora mismo. Prueba otro filtro.')}</p>`;
 
     $$('.chip', els.filters).forEach((chip) => {
@@ -909,8 +941,13 @@
     });
   };
 
+  const renderBanners = () => {
+    if (els.refBanner) els.refBanner.hidden = Boolean(state.refBannerClosed);
+  };
+
   const renderAll = () => {
     renderBalance();
+    renderBanners();
     renderHostMode();
     renderRates();
     renderFeed();
@@ -1424,8 +1461,22 @@
   els.hostToggle.addEventListener('click', () => setHostMode(!state.hostMode));
 
   document.addEventListener('click', (event) => {
-    const target = event.target.closest('[data-go],[data-nav],[data-open],[data-close-sheet],[data-toast],[data-topic],[data-call-filter],[data-call],[data-chat],[data-pack],[data-pay],[data-step],[data-amount],[data-theme-value],[data-lang-value],[data-switch],[data-action],[data-quick],[data-voice]');
+    const target = event.target.closest('[data-go],[data-nav],[data-open],[data-close-sheet],[data-toast],[data-topic],[data-call-filter],[data-call],[data-chat],[data-pack],[data-pay],[data-step],[data-amount],[data-theme-value],[data-lang-value],[data-switch],[data-action],[data-quick],[data-voice],[data-ad-dismiss],[data-dismiss-banner]');
     if (!target) return;
+
+    if (target.hasAttribute('data-ad-dismiss')) {
+      state.adsOff = true;
+      save();
+      renderFeed();
+      return;
+    }
+
+    if (target.dataset.dismissBanner) {
+      state.refBannerClosed = true;
+      save();
+      renderBanners();
+      return;
+    }
 
     if (target.dataset.action === 'enable-host') { setHostMode(true); return; }
     if (target.dataset.voice) {
@@ -1644,11 +1695,9 @@
   };
 
   const initReferral = () => {
-    const codeEl = $('#inviteCode');
-    if (codeEl) codeEl.textContent = getInviteCode();
+    $$('.js-invite-code').forEach((el) => { el.textContent = getInviteCode(); });
 
-    const copyBtn = $('#inviteCopy');
-    if (copyBtn) {
+    $$('.js-invite-copy').forEach((copyBtn) => {
       copyBtn.addEventListener('click', async () => {
         const ok = await copyText(inviteLink());
         toast(
@@ -1656,10 +1705,9 @@
           ok ? 'Link copied. Share it and you both get 60 coins.' : inviteLink(),
         );
       });
-    }
+    });
 
-    const shareBtn = $('#inviteShare');
-    if (shareBtn) {
+    $$('.js-invite-share').forEach((shareBtn) => {
       shareBtn.addEventListener('click', async () => {
         const text = state.lang === 'en'
           ? `Join me on Parla and start with ${REF_BONUS} coins.`
@@ -1673,7 +1721,7 @@
         const ok = await copyText(`${text} ${inviteLink()}`);
         toast(ok ? 'Enlace copiado' : inviteLink(), ok ? 'Link copied' : inviteLink());
       });
-    }
+    });
 
     const ref = new URLSearchParams(window.location.search).get('ref');
     let claimed = null;

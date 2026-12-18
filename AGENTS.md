@@ -1,0 +1,21 @@
+# Parla — repo notes
+
+Static, no-build PWA: `index.html` (landing), `app.html` (app shell), `assets/js/app.js` (state, views, i18n), `assets/js/p2p.js` (peerjs calls), `assets/css/*`, `sw.js` (network-first for code).
+
+## Run
+
+`python3 -m http.server 12000` from the repo root (public runtime URL maps to port 12000).
+
+## P2P test mode
+
+Open `app.html?p2ptest=1#p2p` in two tabs/windows: canvas-generated media instead of camera/mic and a 20s free window (production free window is 300s). Create a room in one tab, join with the room code in the other. Guest is charged 20 coins at the start of each paid minute; host earns the same.
+
+## Conventions
+
+- Spanish copy is source of truth in `app.html`; English lives in the `I18N` map in `assets/js/app.js` and `data-en` attributes on the landing page.
+- All assets are local (fonts, icons, avatars, peerjs). No CDN at runtime.
+- Billing: 5 free minutes per P2P connection, then 20 coins/min. Coins are 0.01 USDC.
+
+## Deploy
+
+`parla-static.zip` contains the publishable files (app, landing, manifest, sw, assets). `parla.love` is registered at Porkbun. For GitHub Pages: A records 185.199.108.153/109.153/110.153/111.153 on `@`, CNAME `www` -> `<user>.github.io`, then set the custom domain in the repo's Pages settings.

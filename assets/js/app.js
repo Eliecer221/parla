@@ -236,6 +236,7 @@
     payMethod: 'USDC',
     email: '',
     adminFee: 0,
+    platformFee: 0,
     wallet: '',
     entered: false,
     profile: {
@@ -245,6 +246,7 @@
       bio: 'Practico idiomas todas las tardes. Te ayudo con español y con charlas tranquilas.',
       calls: 128,
     },
+    photo: '',
     history: [
       { id: 'h1', hostId: 'mariana', direction: 'out', mode: 'voice', seconds: 724, amount: -240, group: 'Hoy', when: '09:14' },
       { id: 'h2', hostId: 'lucia', direction: 'in', mode: 'voice', seconds: 1452, amount: 576, group: 'Hoy', when: '08:02' },
@@ -267,6 +269,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return seedState();
       const parsed = JSON.parse(raw);
+      delete parsed.ad;
       const base = seedState();
       return {
         ...base,
@@ -360,6 +363,20 @@
     'Habla sin cortes': 'Talk without limits',
     'Recarga 300 monedas por $2,85 y sigue la conversación.': 'Top up 300 coins for $2.85 and keep talking.',
     'Ver paquetes': 'See packs',
+    'Ocultar anuncio': 'Hide ad',
+    '5:00 gratis': '5:00 free',
+    '20/min después': '20/min after',
+    'Eso es todo por ahora. Vuelve más tarde para descubrir nuevas personas.': 'That is everyone for now. Come back later to discover new people.',
+    'Dirección Polygon': 'Polygon address',
+    'Conectar dirección': 'Connect address',
+    'Aquí recibes las ganancias en USDC.': 'This is where you receive your USDC earnings.',
+    'Tu dirección (empieza por 0x)': 'Your address (starts with 0x)',
+    'Solo para recibir. No pedimos firma, ni gas, ni clave privada.': 'Receiving only. We never ask for a signature, gas or a private key.',
+    'Foto de perfil': 'Profile photo',
+    'JPG o PNG. Se guarda en este dispositivo.': 'JPG or PNG. Saved on this device.',
+    'Cambiar': 'Change',
+    'Cambiar foto de perfil': 'Change profile photo',
+    'Quitar foto': 'Remove photo',
     'Llamadas P2P': 'P2P calls',
     'Cifradas E2E. Después, 20/min.': 'E2E-encrypted. Then 20/min.',
     'hora local': 'local time',
@@ -544,6 +561,12 @@
     adminBody: $('#adminBody'),
     walletShort: $('#walletShort'),
     walletInput: $('#walletInput'),
+    profileAvatar: $('#profileAvatar'),
+    photoInput: $('#photoInput'),
+    editPhotoPreview: $('#editPhotoPreview'),
+    changePhotoBtn: $('#changePhotoBtn'),
+    editPhotoBtn: $('#editPhotoBtn'),
+    editPhotoClear: $('#editPhotoClear'),
     accessScreen: $('#accessScreen'),
     accessForm: $('#accessForm'),
     accessWallet: $('#accessWallet'),
@@ -725,7 +748,7 @@
         </button>
         <button class="btn btn--primary" type="button" data-call="${host.id}">
           <span class="ms" aria-hidden="true">call</span>
-          ${t('Llamar')} · <span class="btn__num">${host.rate}</span>/min
+          ${t('Llamar')} · <span class="btn__num">${host.rate}/min</span>
         </button>
       </footer>
     </article>
@@ -795,21 +818,21 @@
   };
 
   const adBanner = () => `
-    <aside class="ad-banner" aria-label="Publicidad">
+    <aside class="ad-banner" aria-label="${t('Publicidad')}">
       <div class="ad-banner__top">
-        <span class="ad-banner__label">Publicidad</span>
-        <button class="ad-banner__close" type="button" data-ad-dismiss aria-label="Ocultar anuncio">
+        <span class="ad-banner__label">${t('Publicidad')}</span>
+        <button class="ad-banner__close" type="button" data-ad-dismiss aria-label="${t('Ocultar anuncio')}">
           <span class="ms" aria-hidden="true">close</span>
         </button>
       </div>
       <div class="ad-banner__body">
         <span class="ad-banner__mark" aria-hidden="true"><span class="ms ms--fill">payments</span></span>
         <div>
-          <h3 class="ad-banner__title">Habla sin cortes</h3>
-          <p class="ad-banner__text">Recarga 300 monedas por $2,85 y sigue la conversación.</p>
+          <h3 class="ad-banner__title">${t('Habla sin cortes')}</h3>
+          <p class="ad-banner__text">${t('Recarga 300 monedas por $2,85 y sigue la conversación.')}</p>
         </div>
       </div>
-      <button class="btn btn--secondary btn--sm ad-banner__cta" type="button" data-open="recharge">Ver paquetes</button>
+      <button class="btn btn--secondary btn--sm ad-banner__cta" type="button" data-open="recharge">${t('Ver paquetes')}</button>
     </aside>`;
 
   const renderFeed = () => {
@@ -854,7 +877,7 @@
         </div>
         <div class="call-row__right">
           ${amount}
-          <span class="call-row__time">${entry.when}</span>
+          <span class="call-row__time">${esc(whenLabel(entry.when))}</span>
         </div>
       </article>
     `;
@@ -900,7 +923,16 @@
     return tx.title || '';
   };
 
-  const whenLabel = (when) => when.replace(/^Hoy/, t('Hoy')).replace(/^Ayer/, t('Ayer'));
+  const MONTHS_EN = { ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
+
+  const whenLabel = (when) => {
+    let out = when.replace(/^Hoy/, t('Hoy')).replace(/^Ayer/, t('Ayer')).replace(/^Ahora$/, t('Ahora'));
+    if (state.lang === 'en') {
+      out = out.replace(/\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b/g, (m) => MONTHS_EN[m]);
+      out = out.replace(/^(\d{1,2}) ([A-Z][a-z]{2})( · .*)$/, '$2 $1$3');
+    }
+    return out;
+  };
 
   const txRow = (tx) => {
     const meta = {
@@ -957,7 +989,13 @@
     });
   };
 
+  const DEFAULT_PHOTO = 'assets/img/elena.jpg';
+
   const renderProfile = () => {
+    const photo = state.photo || DEFAULT_PHOTO;
+    if (els.profileAvatar && els.profileAvatar.getAttribute('src') !== photo) els.profileAvatar.src = photo;
+    if (els.editPhotoPreview && els.editPhotoPreview.getAttribute('src') !== photo) els.editPhotoPreview.src = photo;
+    if (els.editPhotoClear) els.editPhotoClear.hidden = !state.photo;
     els.profileName.textContent = state.profile.name;
     els.profileHandle.textContent = `${state.profile.handle} · ${state.profile.city}`;
     els.profileCalls.textContent = fmtInt(state.profile.calls);
@@ -1034,8 +1072,8 @@
           ? `At ${voice}/min, half an hour of voice pays ${fmtInt(voice * 30)} coins (${usdc(voice * 30)}). One hour of video pays ${fmtInt(video * 60)} coins (${usdc(video * 60)}).`
           : `Con ${voice}/min, media hora de voz son ${fmtInt(voice * 30)} monedas (${usdc(voice * 30)}). Una hora de video son ${fmtInt(video * 60)} monedas (${usdc(video * 60)}).`,
         note: en
-          ? 'The first stretch of every connection is free (5 minutes; 30 on holidays). Nothing is charged or earned during it. After that, billing runs by the second.'
-          : 'El primer tramo de cada conexión es gratis (5 minutos; 30 en festivos). Ahí no se cobra ni se gana. Después se cobra por segundo.',
+          ? 'On P2P calls the first stretch of every connection is free (5 minutes; 30 on holidays), and with hosts the first minute is free. Nothing is charged or earned during it; after that, billing runs by the second.'
+          : 'En las llamadas P2P el primer tramo de cada conexión es gratis (5 minutos; 30 en festivos) y con los anfitriones el primer minuto es gratis. Ahí no se cobra ni se gana; después se cobra por segundo.',
       },
       {
         icon: 'currency_exchange',
@@ -1083,8 +1121,8 @@
         icon: 'schedule',
         title: en ? 'Free minutes and promos' : 'Minutos gratis y promociones',
         body: en
-          ? 'Every new connection starts with 5 free minutes. On holidays it is 30 minutes: February 14, November 1 and 2, December 24 and 25, December 31, January 1 and Thanksgiving.'
-          : 'Cada conexión nueva arranca con 5 minutos gratis. En festivos son 30 minutos: 14 de febrero, 1 y 2 de noviembre, 24 y 25 de diciembre, 31 de diciembre, 1 de enero y el Día de Acción de Gracias.',
+          ? 'Every P2P connection starts with 5 free minutes; on holidays it is 30 (February 14, November 1 and 2, December 24 and 25, December 31, January 1 and Thanksgiving). With hosts in the app, the first minute is free.'
+          : 'Cada conexión P2P arranca con 5 minutos gratis; en festivos son 30 (14 de febrero, 1 y 2 de noviembre, 24 y 25 de diciembre, 31 de diciembre, 1 de enero y el Día de Acción de Gracias). Con los anfitriones de la app, el primer minuto es gratis.',
       },
       {
         icon: 'shield',
@@ -1204,13 +1242,13 @@
     const callVolume = -sum('call');
     const usdc = (coins) => `${fmtDec(coins / 100)} USDC`;
     const margin = recharged - withdrawn - hostPaid;
-    const fee = Number(state.adminFee) || 0;
-    const projected = Math.round((callVolume * fee) / 100);
+    const fee = commissionPct();
+    const commission = Math.round(Number(state.platformFee) || 0);
     const fees = [0, 5, 10, 20];
 
     const movements = state.tx.slice(0, 6).map((t) => `
       <div class="manual-row">
-        <span class="label-md">${t.title}</span>
+        <span class="label-md">${esc(txTitle(t))}</span>
         <span class="mono tabular-nums ${t.amount < 0 ? '' : 'success'}">${t.amount > 0 ? '+' : ''}${fmtInt(t.amount)}</span>
       </div>`).join('');
 
@@ -1237,8 +1275,8 @@
           <div class="manual-row"><span class="label-lg">${en ? 'Margin' : 'Margen'}</span><span class="mono tabular-nums">${usdc(margin)}</span></div>
         </div>
         <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
-          ? 'With 1 coin = 0.01 USDC and no commission, every coin paid to a host leaves the platform, so the margin stays at zero. The commission below is a projection only.'
-          : 'Con 1 moneda = 0,01 USDC y sin comisión, cada moneda que gana un anfitrión sale de la plataforma, así que el margen queda en cero. La comisión de abajo es solo una proyección.'}</span></p>
+          ? 'Every paid minute is split: the host gets the rate minus commission, and the platform keeps that commission. What is paid to hosts already has the commission taken out.'
+          : 'Cada minuto pagado se reparte: el anfitrión recibe la tarifa menos la comisión, y la plataforma se queda esa comisión. Lo pagado a anfitriones ya viene con el descuento hecho.'}</span></p>
       </div>
 
       <div class="manual-card">
@@ -1250,9 +1288,15 @@
           ${fees.map((f) => `<button type="button" class="chip ${f === fee ? 'is-selected' : ''}" data-fee="${f}" aria-pressed="${f === fee}">${f}%</button>`).join('')}
         </div>
         <div class="manual-rows">
-          <div class="manual-row"><span class="label-md muted">${en ? 'Commission on calls' : 'Comisión sobre llamadas'}</span><span class="mono tabular-nums">${fmtInt(projected)}</span></div>
-          <div class="manual-row"><span class="label-lg">${en ? 'Projected earnings' : 'Ganancia proyectada'}</span><span class="mono tabular-nums">${usdc(projected)}</span></div>
+          <div class="manual-row"><span class="label-md muted">${en ? 'Commission on calls' : 'Comisión sobre llamadas'}</span><span class="mono tabular-nums">${fmtInt(fee)}%</span></div>
+          <div class="manual-row"><span class="label-md muted">${en ? 'Commission collected' : 'Comisión cobrada'}</span><span class="mono tabular-nums">${fmtInt(commission)}</span></div>
+          <div class="manual-row"><span class="label-lg">${en ? 'In USDC' : 'En USDC'}</span><span class="mono tabular-nums">${usdc(commission)}</span></div>
+          <div class="manual-row"><span class="label-md muted">${en ? 'Host gets, per 20/min' : 'Anfitrión por 20/min'}</span><span class="mono tabular-nums">${fmtInt(20 - commissionOf(20))}</span></div>
+          <div class="manual-row"><span class="label-md muted">${en ? 'Platform gets, per 20/min' : 'Plataforma por 20/min'}</span><span class="mono tabular-nums">${fmtInt(commissionOf(20))}</span></div>
         </div>
+        <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
+          ? 'The rate applies from the next paid minute. Commission collected counts what was taken on this device.'
+          : 'La comisión se aplica desde el próximo minuto pagado. Comisión cobrada cuenta lo descontado en este dispositivo.'}</span></p>
       </div>
 
       <div class="manual-card">
@@ -1374,6 +1418,9 @@
   };
 
   const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
+
+  const commissionPct = () => Math.min(50, Math.max(0, Number(state.adminFee) || 0));
+  const commissionOf = (coins) => Math.round((coins * commissionPct()) / 100);
 
   const connectWallet = (value) => {
     state.wallet = value;
@@ -1571,6 +1618,7 @@
         when: 'Ahora',
         amount: -cost,
       });
+      state.platformFee += commissionOf(cost);
     }
 
     save();
@@ -1581,6 +1629,17 @@
     els.miniCall.hidden = true;
     lockScroll();
 
+    call.summary = { host, elapsed, cost };
+    renderSummary();
+
+    renderAll();
+    openSheet('summary');
+  };
+
+  const renderSummary = () => {
+    const data = call.summary;
+    if (!data) return;
+    const { host, elapsed, cost } = data;
     $('#summarySub').textContent = `${t('Con')} ${host.name}`;
     $('#summaryDuration').textContent = mmss(elapsed);
     $('#summaryCost').textContent = `${fmtInt(cost)} ${t('monedas')}`;
@@ -1590,9 +1649,6 @@
     if (cost === 0 && host.freeFirst) note = t('Aprovechaste tu primer minuto gratis.');
     else if (cost === 0) note = t('No se descontaron monedas en esta llamada.');
     $('#summaryNote').textContent = note;
-
-    renderAll();
-    openSheet('summary');
   };
 
   const minimizeCall = () => {
@@ -1813,6 +1869,7 @@
     document.title = state.lang === 'en' ? 'Parla — Explore hosts' : 'Parla — Explorar anfitriones';
     buildFormatters();
     renderAll();
+    renderSummary();
     els.chatInput.placeholder = t('Escribe un mensaje…');
     translateStatic();
     if (window.ParlaPromos) window.ParlaPromos.applyCopy(state.lang);
@@ -1877,6 +1934,7 @@
         els.emailError.hidden = true;
         openSheet('email');
       } else if (name === 'profile') {
+        renderProfile();
         $('#editName').value = state.profile.name;
         $('#editCity').value = state.profile.city;
         $('#editBio').value = state.profile.bio;
@@ -1983,6 +2041,62 @@
 
   els.confirmWithdraw.addEventListener('click', confirmWithdraw);
   els.confirmRecharge.addEventListener('click', confirmRecharge);
+
+  const resizeImage = (file, width, height) => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.max(width / img.width, height / img.height);
+      const drawWidth = img.width * scale;
+      const drawHeight = img.height * scale;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(
+        img,
+        (width - drawWidth) / 2,
+        (height - drawHeight) / 2,
+        drawWidth,
+        drawHeight,
+      );
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('read failed'));
+    };
+    img.src = url;
+  });
+
+  const resizePhoto = (file) => resizeImage(file, 320, 320);
+
+  els.photoInput.addEventListener('change', () => {
+    const file = els.photoInput.files && els.photoInput.files[0];
+    els.photoInput.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast('Ese archivo no es una imagen', 'That file is not an image');
+      return;
+    }
+    resizePhoto(file)
+      .then((dataUrl) => {
+        state.photo = dataUrl;
+        save();
+        renderProfile();
+        toast('Foto actualizada', 'Photo updated');
+      })
+      .catch(() => toast('No se pudo leer la imagen', 'Could not read the image'));
+  });
+
+  els.changePhotoBtn.addEventListener('click', () => els.photoInput.click());
+  els.editPhotoBtn.addEventListener('click', () => els.photoInput.click());
+  els.editPhotoClear.addEventListener('click', () => {
+    state.photo = '';
+    save();
+    renderProfile();
+    toast('Foto eliminada', 'Photo removed');
+  });
 
   $('#saveProfile').addEventListener('click', () => {
     const name = $('#editName').value.trim() || 'Elena Vargas';
@@ -2214,6 +2328,7 @@
       if (!Number.isFinite(amount) || amount <= 0) return false;
       if (state.balance < amount) return false;
       state.balance -= amount;
+      state.platformFee += commissionOf(amount);
       state.tx.unshift({ id: `p2p-${Date.now()}`, kind: 'call', title, when: 'Ahora', amount: -amount });
       save();
       renderBalance();
@@ -2222,13 +2337,17 @@
     },
     earnCoins: (amount, title) => {
       if (!Number.isFinite(amount) || amount <= 0) return false;
-      state.balance += amount;
-      state.tx.unshift({ id: `p2p-${Date.now()}`, kind: 'earning', title, when: 'Ahora', amount });
+      const fee = commissionOf(amount);
+      state.balance += amount - fee;
+      state.platformFee += fee;
+      state.tx.unshift({ id: `p2p-${Date.now()}`, kind: 'earning', title, when: 'Ahora', amount: amount - fee });
       save();
       renderBalance();
       renderHistory();
       return true;
     },
+    netRate: (coins) => coins - commissionOf(coins),
+    commissionOf,
     toast: (es, en) => toast(es, en),
   };
 

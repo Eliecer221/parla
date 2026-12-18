@@ -251,7 +251,9 @@
         <div class="profile-card">
           <div class="profile-card__avatar">
             <img id="profileAvatar" src="assets/img/elena.jpg" alt="Foto de Elena Vargas">
-            <span class="profile-card__status" aria-label="En línea"></span>
+            <button class="profile-card__photo-btn" type="button" id="changePhotoBtn" aria-label="Cambiar foto de perfil">
+              <span class="ms" aria-hidden="true">photo_camera</span>
+            </button>
           </div>
           <div class="profile-card__info">
             <h2 class="title-md" id="profileName">Elena Vargas</h2>
@@ -767,6 +769,17 @@
         </button>
       </header>
       <div class="sheet__body">
+        <div class="photo-field">
+          <img class="photo-field__img" id="editPhotoPreview" src="assets/img/elena.jpg" alt="">
+          <div class="photo-field__text">
+            <span class="label-lg">Foto de perfil</span>
+            <span class="label-sm muted">JPG o PNG. Se guarda en este dispositivo.</span>
+          </div>
+          <button class="btn btn--secondary" type="button" id="editPhotoBtn">Cambiar</button>
+        </div>
+        <button class="link-btn photo-field__clear" type="button" id="editPhotoClear">Quitar foto</button>
+        <input class="sr-only" type="file" id="photoInput" accept="image/*">
+
         <label class="field-label" for="editName">Nombre</label>
         <div class="field"><input class="field__input" id="editName" type="text" value="Elena Vargas" maxlength="40"></div>
 

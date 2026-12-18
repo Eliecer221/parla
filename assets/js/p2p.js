@@ -9,6 +9,10 @@
   const freeWindow = () => (window.ParlaPromos ? window.ParlaPromos.freeSeconds() : 300);
   const RATE = 20;
 
+  const rateFor = () => (role === 'host' && window.ParlaApp && window.ParlaApp.netRate
+    ? window.ParlaApp.netRate(RATE)
+    : RATE);
+
   const STRINGS = {
     es: {
       preparing: 'Preparando cámara y micrófono…',
@@ -182,7 +186,7 @@
     billingEl.hidden = true;
     billingEl.dataset.state = 'free';
     billingLabel.textContent = `${formatTimer(freeWindow())} ${t('free')}`;
-    billingRate.textContent = `${RATE}/min ${t('after')}`;
+    billingRate.textContent = `${rateFor()}/min ${t('after')}`;
     billingBar.style.width = '100%';
     billedMinutes = 0;
     role = null;
@@ -250,7 +254,7 @@
       const left = free - seconds;
       billingEl.dataset.state = 'free';
       billingLabel.textContent = `${formatTimer(left)} ${t('free')}`;
-      billingRate.textContent = `${RATE}/min ${t('after')}`;
+      billingRate.textContent = `${rateFor()}/min ${t('after')}`;
       billingBar.style.width = `${(left / free) * 100}%`;
       return;
     }
@@ -260,7 +264,7 @@
     }
     billingEl.dataset.state = 'paid';
     billingLabel.textContent = role === 'host'
-      ? `${RATE}/min ${t('earning')}`
+      ? `${rateFor()}/min ${t('earning')}`
       : `${RATE}/min · ${Math.min(billedMinutes, dueMinutes)} ${t('min')}`;
     billingRate.textContent = window.ParlaApp ? `${window.ParlaApp.getBalance()} ${t('coins')}` : '';
     billingBar.style.width = '100%';

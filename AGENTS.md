@@ -10,6 +10,10 @@ Static, no-build PWA: `index.html` (landing), `app.html` (app shell), `assets/js
 
 `ADMIN_EMAIL = 'eliecerdepablos@gmail.com'` en `assets/js/app.js`. Perfil → Cuenta muestra la fila Administración solo si `state.email` coincide; `#admin` muestra un aviso de acceso restringido en caso contrario. El panel (`renderAdmin`) calcula volumen de llamadas, pagado a anfitriones, recargado, retirado y margen desde `state.tx`, y una comisión 0/5/10/20 % que es solo proyección (`state.adminFee`). Sin backend no hay protección real: cualquiera puede escribir ese correo.
 
+## Cuenta de cobro
+
+`state.wallet` (por defecto `0xb8AE095350e8B141204b4bD61894be08EFed54fc`) es la dirección Polygon que muestran Perfil y la hoja de retiro, y el botón de copiar. `renderWallet()` la pinta truncada con `shortAddr()`. El panel de administración muestra la dirección completa con botón de copiar. Los retiros son simulados: no hay firma ni transferencia real.
+
 ## Cuenta / correo
 
 Perfil → Cuenta guarda `state.email` (solo localStorage, con validación y nota visible de que no es una cuenta real). No hay backend ni login: no existe pantalla de administración. Para autenticación real hace falta Supabase/Firebase y la anon key pública en el cliente.

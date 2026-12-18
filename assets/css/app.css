@@ -1093,6 +1093,17 @@ p, h1, h2, h3, h4 { margin: 0; }
   background: var(--surface-1);
   color: var(--on-surface);
 }
+.wallet-card__address--wrap {
+  align-items: flex-start;
+  text-align: left;
+}
+.wallet-card__address--wrap .mono {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  line-height: 18px;
+}
 .wallet-card__address:hover { border-color: var(--outline); }
 .wallet-card__address .ms { font-size: 16px; color: var(--on-surface-variant); }
 

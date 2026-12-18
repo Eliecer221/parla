@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Parla">
   <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/app.css?v=7">
 </head>
 <body>
   <div class="app" id="app">
@@ -365,7 +365,7 @@
             <span class="badge badge--success">Conectada</span>
           </div>
           <button class="wallet-card__address" type="button" id="copyAddress" aria-label="Copiar dirección de wallet">
-            <span class="mono">0x7f3a…9c2e</span>
+            <span class="mono" id="walletShort">0x7f3a…9c2e</span>
             <span class="ms" aria-hidden="true">content_copy</span>
           </button>
           <button class="btn btn--secondary btn--block" type="button" data-open="withdraw">
@@ -676,7 +676,7 @@
           <span class="wallet-dest__icon"><span class="ms" aria-hidden="true">account_balance_wallet</span></span>
           <div class="wallet-dest__text">
             <span class="label-md">Wallet Polygon</span>
-            <span class="mono label-sm muted">0x7f3a…9c2e</span>
+            <span class="mono label-sm muted" id="withdrawAddr">0x7f3a…9c2e</span>
           </div>
           <span class="badge badge--success">Conectada</span>
         </div>

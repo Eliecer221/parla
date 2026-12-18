@@ -236,6 +236,7 @@
     payMethod: 'USDC',
     email: '',
     adminFee: 0,
+    wallet: '0xb8AE095350e8B141204b4bD61894be08EFed54fc',
     profile: {
       name: 'Elena Vargas',
       handle: '@elena.v',
@@ -532,6 +533,8 @@
     profileEmail: $('#profileEmail'),
     adminRow: $('#adminRow'),
     adminBody: $('#adminBody'),
+    walletShort: $('#walletShort'),
+    withdrawAddr: $('#withdrawAddr'),
     emailInput: $('#emailInput'),
     emailError: $('#emailError'),
     hostStatus: $('#hostStatus'),
@@ -1144,6 +1147,14 @@
       <p class="manual-foot label-sm muted">${copy.foot}</p>`;
   };
 
+  const shortAddr = (addr) => (addr.length > 12 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr);
+
+  const renderWallet = () => {
+    const short = shortAddr(state.wallet);
+    if (els.walletShort) els.walletShort.textContent = short;
+    if (els.withdrawAddr) els.withdrawAddr.textContent = short;
+  };
+
   const ADMIN_EMAIL = 'eliecerdepablos@gmail.com';
 
   const isAdmin = () => String(state.email || '').trim().toLowerCase() === ADMIN_EMAIL;
@@ -1234,6 +1245,20 @@
         <div class="manual-rows">${movements}</div>
       </div>
 
+      <div class="manual-card">
+        <div class="manual-card__head">
+          <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">account_balance_wallet</span></span>
+          <h2 class="title-md">${en ? 'Payout account' : 'Cuenta de cobro'}</h2>
+        </div>
+        <button class="wallet-card__address wallet-card__address--wrap" type="button" data-copy-wallet aria-label="${en ? 'Copy payout address' : 'Copiar dirección de cobro'}">
+          <span class="mono label-sm" style="white-space:normal;word-break:break-all">${state.wallet}</span>
+          <span class="ms" aria-hidden="true">content_copy</span>
+        </button>
+        <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
+          ? 'Receiving USDC needs no permission: anyone can send to this address, with or without this app. Sending on its own is not automatic; a transfer must be signed by a wallet that holds the USDC and pays the gas. Never put a private key in a web page.'
+          : 'Recibir USDC no pide permiso: cualquiera puede enviar a esta dirección, con o sin esta app. Pero el envío no ocurre solo: lo tiene que firmar una wallet que tenga el USDC y pague el gas. Nunca pongas una clave privada en una página web.'}</span></p>
+      </div>
+
       <p class="manual-note"><span class="ms" aria-hidden="true">shield</span><span>${en
         ? 'Prototype: this panel reads what is stored in this browser. It is not real protection; anyone who sets this email sees it. Real control needs a server with roles.'
         : 'Prototipo: este panel lee lo que hay guardado en este navegador. No es protección real; cualquiera que ponga este correo lo ve. El control de verdad necesita un servidor con roles.'}</span></p>
@@ -1256,6 +1281,7 @@
     renderTheme();
     renderLang();
     renderManual();
+    renderWallet();
     renderAdmin();
   };
 
@@ -1918,6 +1944,12 @@
   });
 
   els.adminBody.addEventListener('click', (event) => {
+    if (event.target.closest('[data-copy-wallet]')) {
+      navigator.clipboard.writeText(state.wallet)
+        .then(() => toast('Dirección copiada', 'Address copied'))
+        .catch(() => toast(shortAddr(state.wallet)));
+      return;
+    }
     const btn = event.target.closest('[data-fee]');
     if (!btn) return;
     state.adminFee = Number(btn.dataset.fee) || 0;
@@ -1951,10 +1983,10 @@
 
   $('#copyAddress').addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText('0x7f3a5b8c1d9e4f2a6b7c8d9e0f1a2b3c4d5e9c2e');
+      await navigator.clipboard.writeText(state.wallet);
       toast('Dirección copiada', 'Address copied');
     } catch (err) {
-      toast('0x7f3a…9c2e');
+      toast(shortAddr(state.wallet));
     }
   });
 

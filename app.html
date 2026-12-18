@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF8FF">
+  <meta name="description" content="Parla — conversaciones en vivo pagadas por minuto, con traducción IA y retiro en USDC.">
+  <title>Parla — Explorar anfitriones</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230037B0'/%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='26' width='6' height='12' rx='3'/%3E%3Crect x='24' y='18' width='6' height='28' rx='3'/%3E%3Crect x='34' y='22' width='6' height='20' rx='3'/%3E%3Crect x='44' y='28' width='6' height='8' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Parla">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ============ Header ============ -->
+    <header class="app-header">
+      <a class="brand" href="index.html" aria-label="Ir a la página de inicio de Parla">
+        <div class="brand__mark" aria-hidden="true"><span class="ms ms--fill">graphic_eq</span></div>
+        <div class="brand__text">
+          <span class="brand__name">Parla</span>
+          <span class="brand__sub">Voz y video · +18</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button class="coin-pill" type="button" data-go="monedero" aria-label="Saldo de monedas. Ir a recargar">
+          <span class="ms ms--fill coin-pill__icon" aria-hidden="true">monetization_on</span>
+          <span class="mono" data-balance>140</span>
+        </button>
+
+        <div class="host-toggle">
+          <span class="host-toggle__label">Cobrar</span>
+          <button class="switch" id="hostToggle" type="button" role="switch" aria-checked="true" aria-label="Activar cobro por llamadas">
+            <span class="switch__thumb"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ Views ============ -->
+    <main class="app-main">
+
+      <!-- Explorar -->
+      <section class="view is-active" id="view-explorar" data-view="explorar" aria-labelledby="explorarTitle">
+        <div class="host-status" id="hostStatus" data-on="true">
+          <div class="host-status__left">
+            <span class="host-status__dot" aria-hidden="true"></span>
+            <div class="host-status__text">
+              <span class="host-status__title" id="hostStatusTitle">Recibes llamadas · Voz 20/min</span>
+              <span class="host-status__sub" id="hostStatusSub">Video 35/min · Retiro en USDC</span>
+            </div>
+          </div>
+          <button class="btn btn--quiet btn--sm" type="button" id="hostStatusAction" data-open="rates">Tarifas</button>
+        </div>
+
+
+        <div class="p2p-banner">
+          <div class="p2p-banner__top">
+            <span class="p2p-banner__icon" aria-hidden="true"><span class="ms ms--fill">encrypted</span></span>
+            <div>
+              <h2 class="p2p-banner__title">Llamadas P2P</h2>
+              <p class="p2p-banner__sub">Cifradas E2E. Después, 20/min.</p>
+            </div>
+            <span class="p2p-banner__tag">5 min gratis</span>
+          </div>
+          <div class="p2p-banner__actions">
+            <button class="btn btn--primary btn--sm" type="button" data-p2p-open="create">Crear sala</button>
+            <button class="btn btn--secondary btn--sm" type="button" data-p2p-open="join">Unirme</button>
+          </div>
+        </div>
+        <div class="section-head">
+          <h1 class="title-md" id="explorarTitle">Personas en línea</h1>
+          <span class="ai-hint">
+            <span class="ms" aria-hidden="true">translate</span>
+            Traducción IA
+          </span>
+        </div>
+
+        <div class="chips" id="topicFilters" role="group" aria-label="Filtrar por tema">
+          <button class="chip is-selected" type="button" data-topic="todos" aria-pressed="true">Todos</button>
+          <button class="chip" type="button" data-topic="idiomas" aria-pressed="false">Idiomas</button>
+          <button class="chip" type="button" data-topic="viajes" aria-pressed="false">Viajes</button>
+          <button class="chip" type="button" data-topic="programacion" aria-pressed="false">Programación</button>
+          <button class="chip" type="button" data-topic="cocina" aria-pressed="false">Cocina</button>
+        </div>
+
+        <div class="feed" id="hostFeed" aria-live="polite"></div>
+        <p class="feed-end">Eso es todo por ahora. Vuelve más tarde para descubrir nuevas personas.</p>
+      </section>
+
+      <!-- Llamadas -->
+      <section class="view" id="view-llamadas" data-view="llamadas" aria-labelledby="llamadasTitle">
+        <div class="page-head">
+          <h1 class="headline-lg" id="llamadasTitle">Llamadas</h1>
+          <p class="body-md muted">Tu historial de voz y video, con lo que ganaste y gastaste.</p>
+        </div>
+
+        <div class="segmented" id="callFilters" role="group" aria-label="Filtrar llamadas">
+          <button class="segmented__btn is-active" type="button" data-call-filter="todas" aria-pressed="true">Todas</button>
+          <button class="segmented__btn" type="button" data-call-filter="salientes" aria-pressed="false">Salientes</button>
+          <button class="segmented__btn" type="button" data-call-filter="entrantes" aria-pressed="false">Entrantes</button>
+        </div>
+
+        <div class="stats-card">
+          <div class="stats-card__item">
+            <span class="stats-card__label">Ganado</span>
+            <span class="mono stats-card__value success" id="statEarned">1.783</span>
+            <span class="stats-card__unit">monedas</span>
+          </div>
+          <div class="stats-card__item">
+            <span class="stats-card__label">Gastado</span>
+            <span class="mono stats-card__value" id="statSpent">664</span>
+            <span class="stats-card__unit">monedas</span>
+          </div>
+          <div class="stats-card__item">
+            <span class="stats-card__label">Tiempo</span>
+            <span class="mono stats-card__value" id="statTime">1 h 37 m</span>
+            <span class="stats-card__unit">en llamada</span>
+          </div>
+        </div>
+
+        <div class="list" id="callList"></div>
+      </section>
+
+      <!-- Monedero -->
+      <section class="view" id="view-monedero" data-view="monedero" aria-labelledby="monederoTitle">
+        <div class="page-head">
+          <h1 class="headline-lg" id="monederoTitle">Monedero</h1>
+          <p class="body-md muted">Monedas para llamar, ganancias y retiros en USDC.</p>
+        </div>
+
+        <div class="balance-card">
+          <div class="balance-card__top">
+            <span class="balance-card__label">Saldo disponible</span>
+            <span class="balance-card__chip">
+              <span class="ms ms--fill" aria-hidden="true">account_balance_wallet</span>
+              Parla
+            </span>
+          </div>
+          <div class="balance-card__amount">
+            <span class="mono" data-balance>140</span>
+            <span class="balance-card__unit">monedas</span>
+          </div>
+          <div class="balance-card__usdc">
+            <span class="ms" aria-hidden="true">currency_exchange</span>
+            <span class="mono" id="balanceUsdc">≈ 1,40 USDC</span>
+          </div>
+          <div class="balance-card__actions">
+            <button class="btn btn--inverse" type="button" data-open="recharge">
+              <span class="ms" aria-hidden="true">add</span>
+              Recargar
+            </button>
+            <button class="btn btn--ghost-inverse" type="button" data-open="withdraw">
+              <span class="ms" aria-hidden="true">north_east</span>
+              Retirar USDC
+            </button>
+          </div>
+        </div>
+
+        <div class="earnings-card">
+          <div class="earnings-card__icon"><span class="ms" aria-hidden="true">trending_up</span></div>
+          <div class="earnings-card__text">
+            <span class="label-md muted">Ganado esta semana</span>
+            <span class="mono earnings-card__value" id="weekEarnings">1.783</span>
+            <span class="label-sm muted" id="weekEarningsSub">70 min como anfitriona · 3 llamadas</span>
+          </div>
+          <span class="badge badge--success">+18%</span>
+        </div>
+
+
+        <div class="invite-card">
+          <div class="invite-card__top">
+            <span class="invite-card__icon" aria-hidden="true"><span class="ms ms--fill">monetization_on</span></span>
+            <div>
+              <h2 class="invite-card__title">Invita y ganen 60 monedas</h2>
+              <p class="invite-card__sub">Comparte tu enlace. Tu amigo empieza con 60 monedas y tú también.</p>
+            </div>
+          </div>
+          <div class="invite-card__row">
+            <span class="invite-card__code mono" id="inviteCode">PARLA-0000</span>
+            <button class="btn btn--secondary btn--sm" type="button" id="inviteCopy">Copiar</button>
+            <button class="btn btn--primary btn--sm" type="button" id="inviteShare">Compartir</button>
+          </div>
+        </div>
+        <div class="section-head section-head--stack">
+          <h2 class="title-md">Recargar monedas</h2>
+          <p class="label-sm muted">1 moneda ≈ 0,01 USDC</p>
+        </div>
+
+        <div class="packs" id="packs" role="group" aria-label="Paquetes de monedas"></div>
+
+        <div class="pay-methods" id="payMethods" role="group" aria-label="Método de pago">
+          <button class="pay-method is-selected" type="button" data-pay="USDC" aria-pressed="true">
+            <span class="ms" aria-hidden="true">currency_exchange</span>
+            USDC
+          </button>
+          <button class="pay-method" type="button" data-pay="Tarjeta" aria-pressed="false">
+            <span class="ms" aria-hidden="true">payments</span>
+            Tarjeta
+          </button>
+          <button class="pay-method" type="button" data-pay="SPEI" aria-pressed="false">
+            <span class="ms" aria-hidden="true">account_balance</span>
+            SPEI
+          </button>
+        </div>
+
+        <button class="btn btn--primary btn--block" id="rechargeBtn" type="button" data-open="recharge">
+          Recargar · $2,85
+        </button>
+        <p class="fine-print">
+          <span class="ms" aria-hidden="true">lock</span>
+          Pago protegido. Las monedas no caducan.
+        </p>
+
+        <div class="section-head">
+          <h2 class="title-md">Movimientos</h2>
+          <button class="link-btn" type="button" data-go="llamadas">Ver llamadas</button>
+        </div>
+        <div class="list list--compact" id="txList"></div>
+      </section>
+
+      <!-- Perfil -->
+      <section class="view" id="view-perfil" data-view="perfil" aria-labelledby="perfilTitle">
+        <div class="page-head">
+          <h1 class="headline-lg" id="perfilTitle">Perfil</h1>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-card__avatar">
+            <img id="profileAvatar" src="assets/img/elena.jpg" alt="Foto de Elena Vargas">
+            <span class="profile-card__status" aria-label="En línea"></span>
+          </div>
+          <div class="profile-card__info">
+            <h2 class="title-md" id="profileName">Elena Vargas</h2>
+            <p class="label-md muted" id="profileHandle">@elena.v · Ciudad de México</p>
+            <p class="label-sm muted" id="profileLangs">Español nativo · Inglés B2 · Portugués A2</p>
+          </div>
+          <button class="icon-btn" type="button" data-open="profile" aria-label="Editar perfil">
+            <span class="ms" aria-hidden="true">edit</span>
+          </button>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stats__item">
+            <span class="mono">4,9</span>
+            <span class="label-sm muted">valoración</span>
+          </div>
+          <div class="mini-stats__item">
+            <span class="mono" id="profileCalls">128</span>
+            <span class="label-sm muted">llamadas</span>
+          </div>
+          <div class="mini-stats__item">
+            <span class="mono">96%</span>
+            <span class="label-sm muted">respuesta</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 class="title-md">Tus tarifas</h2>
+          <button class="link-btn" type="button" data-open="rates">Editar</button>
+        </div>
+        <div class="card-list">
+          <div class="row">
+            <span class="row__icon"><span class="ms" aria-hidden="true">call</span></span>
+            <div class="row__text">
+              <span class="label-lg">Llamada de voz</span>
+              <span class="label-sm muted">Cobras por minuto</span>
+            </div>
+            <span class="mono rate-value" id="profileVoiceRate">20/min</span>
+          </div>
+          <div class="row">
+            <span class="row__icon"><span class="ms" aria-hidden="true">videocam</span></span>
+            <div class="row__text">
+              <span class="label-lg">Videollamada</span>
+              <span class="label-sm muted">Cámara + traducción IA</span>
+            </div>
+            <span class="mono rate-value" id="profileVideoRate">35/min</span>
+          </div>
+        </div>
+
+        <div class="section-head"><h2 class="title-md">Preferencias</h2></div>
+        <div class="card-list">
+          <div class="row">
+            <span class="row__icon"><span class="ms" aria-hidden="true">graphic_eq</span></span>
+            <div class="row__text">
+              <span class="label-lg">Recibir llamadas</span>
+              <span class="label-sm muted">Apareces en línea ahora</span>
+            </div>
+            <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Recibir llamadas" data-switch="hostMode">
+              <span class="switch__thumb"></span>
+            </button>
+          </div>
+          <div class="row">
+            <span class="row__icon"><span class="ms" aria-hidden="true">translate</span></span>
+            <div class="row__text">
+              <span class="label-lg">Traducción IA</span>
+              <span class="label-sm muted">Subtítulos en tus llamadas</span>
+            </div>
+            <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Traducción IA" data-switch="translation">
+              <span class="switch__thumb"></span>
+            </button>
+          </div>
+          <div class="row">
+            <span class="row__icon"><span class="ms" aria-hidden="true">notifications</span></span>
+            <div class="row__text">
+              <span class="label-lg">Notificaciones</span>
+              <span class="label-sm muted">Avisos de llamadas y pagos</span>
+            </div>
+            <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Notificaciones" data-switch="notifications">
+              <span class="switch__thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-head"><h2 class="title-md">Apariencia</h2></div>
+        <div class="segmented segmented--full" id="themePicker" role="group" aria-label="Tema de la aplicación">
+          <button class="segmented__btn is-active" type="button" data-theme-value="light" aria-pressed="true">
+            <span class="ms" aria-hidden="true">light_mode</span> Claro
+          </button>
+          <button class="segmented__btn" type="button" data-theme-value="dark" aria-pressed="false">
+            <span class="ms" aria-hidden="true">dark_mode</span> Oscuro
+          </button>
+          <button class="segmented__btn" type="button" data-theme-value="system" aria-pressed="false">
+            <span class="ms" aria-hidden="true">smartphone</span> Sistema
+          </button>
+        </div>
+
+        <div class="section-head"><h2 class="title-md">Idioma</h2></div>
+        <div class="segmented segmented--full" id="langPicker" role="group" aria-label="Idioma de la aplicación">
+          <button class="segmented__btn is-active" type="button" data-lang-value="es" aria-pressed="true" data-no-i18n>
+            <span class="ms" aria-hidden="true">translate</span> Español
+          </button>
+          <button class="segmented__btn" type="button" data-lang-value="en" aria-pressed="false" data-no-i18n>
+            <span class="ms" aria-hidden="true">translate</span> English
+          </button>
+        </div>
+
+        <div class="section-head"><h2 class="title-md">Wallet USDC</h2></div>
+        <div class="wallet-card">
+          <div class="wallet-card__top">
+            <span class="wallet-card__net"><span class="ms" aria-hidden="true">shield</span> Polygon</span>
+            <span class="badge badge--success">Conectada</span>
+          </div>
+          <button class="wallet-card__address" type="button" id="copyAddress" aria-label="Copiar dirección de wallet">
+            <span class="mono">0x7f3a…9c2e</span>
+            <span class="ms" aria-hidden="true">content_copy</span>
+          </button>
+          <button class="btn btn--secondary btn--block" type="button" data-open="withdraw">
+            <span class="ms" aria-hidden="true">north_east</span>
+            Retirar USDC
+          </button>
+        </div>
+
+        <p class="app-footer">Parla · v1.0 · Solo mayores de 18<br>
+          <a class="link-btn" href="index.html#como-funciona">Cómo funciona</a> ·
+          <button class="link-btn" type="button" data-toast="Términos y privacidad disponibles en parla.app">Términos y privacidad</button>
+        </p>
+      </section>
+    </main>
+
+    <!-- ============ Bottom nav ============ -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item is-active" type="button" data-nav="explorar" aria-current="page">
+        <span class="nav-item__pill"><span class="ms" aria-hidden="true">explore</span></span>
+        <span class="nav-item__label">Explorar</span>
+      </button>
+      <button class="nav-item" type="button" data-nav="llamadas">
+        <span class="nav-item__pill"><span class="ms" aria-hidden="true">history</span></span>
+        <span class="nav-item__label">Llamadas</span>
+      </button>
+      <button class="nav-item" type="button" data-nav="monedero">
+        <span class="nav-item__pill"><span class="ms" aria-hidden="true">account_balance_wallet</span></span>
+        <span class="nav-item__label">Monedero</span>
+      </button>
+      <button class="nav-item" type="button" data-nav="perfil">
+        <span class="nav-item__pill"><span class="ms" aria-hidden="true">person</span></span>
+        <span class="nav-item__label">Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============ Call screen ============ -->
+  <section class="call" id="callScreen" hidden aria-label="Llamada en curso">
+    <div class="call__media">
+      <img id="callPhoto" src="assets/img/mariana.jpg" alt="">
+      <div class="call__scrim"></div>
+    </div>
+
+    <div class="call__top">
+      <button class="call__icon-btn" type="button" id="callMinimize" aria-label="Minimizar llamada">
+        <span class="ms" aria-hidden="true">keyboard_arrow_down</span>
+      </button>
+      <div class="call__timer" id="callTimerPill">
+        <span class="call__pulse" aria-hidden="true"></span>
+        <span class="mono" id="callTimer">00:00</span>
+      </div>
+      <span class="call__rate mono" id="callRateBadge">20/min</span>
+    </div>
+
+    <div class="call__body">
+      <div class="call__avatar">
+        <img id="callAvatar" src="assets/img/mariana.jpg" alt="">
+      </div>
+
+      <div class="call__identity">
+        <h2 class="headline-lg" id="callName">Mariana Costa</h2>
+        <p class="label-md" id="callMeta">Brasil · Portugués → Español</p>
+        <span class="call__ai" id="callAiBadge">
+          <span class="ms" aria-hidden="true">auto_awesome</span>
+          Traducción IA
+        </span>
+      </div>
+
+      <div class="call__wave" id="callWave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="call__captions" id="callCaptions" aria-live="polite">
+        <p class="call__cap-orig" id="capOriginal">Vamos falar de música brasileira?</p>
+        <p class="call__cap-tr"><span class="ms" aria-hidden="true">translate</span><span id="capTranslated">¿Hablamos de música brasileña?</span></p>
+      </div>
+    </div>
+
+    <div class="call__footer">
+      <div class="call__cost">
+        <span class="call__cost-label">Coste</span>
+        <span class="mono call__cost-value" id="callCost">0,0</span>
+        <span class="call__cost-unit">monedas</span>
+        <span class="call__cost-free" id="callFreeNote">1er min gratis</span>
+      </div>
+
+      <div class="call__controls">
+        <button class="call__control" type="button" id="btnMute" aria-pressed="false" aria-label="Silenciar micrófono">
+          <span class="ms" aria-hidden="true">mic</span>
+          <span class="call__control-label">Silencio</span>
+        </button>
+        <button class="call__control" type="button" id="btnSpeaker" aria-pressed="false" aria-label="Activar altavoz">
+          <span class="ms" aria-hidden="true">volume_up</span>
+          <span class="call__control-label">Altavoz</span>
+        </button>
+        <button class="call__control" type="button" id="btnVideo" aria-pressed="false" aria-label="Activar video">
+          <span class="ms" aria-hidden="true">videocam_off</span>
+          <span class="call__control-label">Video</span>
+        </button>
+        <button class="call__control call__control--end" type="button" id="btnEnd" aria-label="Finalizar llamada">
+          <span class="ms ms--fill" aria-hidden="true">call_end</span>
+          <span class="call__control-label">Finalizar</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Sheets ============ -->
+  <div class="sheet-root" id="sheetRates" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ratesTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <div>
+          <h2 class="headline-md" id="ratesTitle">Tus tarifas</h2>
+          <p class="label-sm muted">Lo que cobras por cada minuto.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="sheet__body">
+        <div class="stepper-row">
+          <div class="stepper-row__text">
+            <span class="label-lg">Llamada de voz</span>
+            <span class="label-sm muted">Tarifa por minuto</span>
+          </div>
+          <div class="stepper">
+            <button class="stepper__btn" type="button" data-step="voice" data-delta="-5" aria-label="Bajar tarifa de voz">
+              <span class="ms" aria-hidden="true">remove</span>
+            </button>
+            <span class="mono stepper__value" id="voiceRateValue">20</span>
+            <button class="stepper__btn" type="button" data-step="voice" data-delta="5" aria-label="Subir tarifa de voz">
+              <span class="ms" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+        <div class="stepper-row">
+          <div class="stepper-row__text">
+            <span class="label-lg">Videollamada</span>
+            <span class="label-sm muted">Incluye traducción IA</span>
+          </div>
+          <div class="stepper">
+            <button class="stepper__btn" type="button" data-step="video" data-delta="-5" aria-label="Bajar tarifa de video">
+              <span class="ms" aria-hidden="true">remove</span>
+            </button>
+            <span class="mono stepper__value" id="videoRateValue">35</span>
+            <button class="stepper__btn" type="button" data-step="video" data-delta="5" aria-label="Subir tarifa de video">
+              <span class="ms" aria-hidden="true">add</span>
+            </button>
+          </div>
+        </div>
+        <div class="info-note">
+          <span class="ms" aria-hidden="true">info</span>
+          Tu primer minuto con cada persona es gratis. Después se cobra por segundo.
+        </div>
+        <button class="btn btn--primary btn--block" type="button" data-close-sheet>Guardar tarifas</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-root" id="sheetRecharge" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <div>
+          <h2 class="headline-md" id="rechargeTitle">Recargar monedas</h2>
+          <p class="label-sm muted">Elige un paquete y paga como prefieras.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="sheet__body">
+        <div class="packs" id="packsSheet" role="group" aria-label="Paquetes de monedas"></div>
+        <div class="pay-methods" id="payMethodsSheet" role="group" aria-label="Método de pago">
+          <button class="pay-method is-selected" type="button" data-pay="USDC" aria-pressed="true">
+            <span class="ms" aria-hidden="true">currency_exchange</span> USDC
+          </button>
+          <button class="pay-method" type="button" data-pay="Tarjeta" aria-pressed="false">
+            <span class="ms" aria-hidden="true">payments</span> Tarjeta
+          </button>
+          <button class="pay-method" type="button" data-pay="SPEI" aria-pressed="false">
+            <span class="ms" aria-hidden="true">account_balance</span> SPEI
+          </button>
+        </div>
+        <div class="summary-line">
+          <span class="label-md muted">Recibes</span>
+          <span class="mono" id="rechargeSummary">300 monedas</span>
+        </div>
+        <button class="btn btn--primary btn--block" type="button" id="confirmRecharge">Pagar $2,85</button>
+        <p class="fine-print">
+          <span class="ms" aria-hidden="true">lock</span>
+          Pago protegido. Las monedas no caducan.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-root" id="sheetWithdraw" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <div>
+          <h2 class="headline-md" id="withdrawTitle">Retirar USDC</h2>
+          <p class="label-sm muted">Convierte tus monedas y recibe en Polygon.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="sheet__body">
+        <div class="withdraw-balance">
+          <span class="label-sm muted">Disponible</span>
+          <span class="mono"><span data-balance>140</span> monedas</span>
+        </div>
+
+        <label class="field-label" for="withdrawAmount">Monedas a retirar</label>
+        <div class="field">
+          <input class="field__input mono" id="withdrawAmount" type="number" inputmode="numeric" min="100" step="10" value="100">
+          <span class="field__suffix">monedas</span>
+        </div>
+        <div class="quick-amounts">
+          <button class="chip chip--sm" type="button" data-amount="100">100</button>
+          <button class="chip chip--sm" type="button" data-amount="500">500</button>
+          <button class="chip chip--sm" type="button" data-amount="max">Todo</button>
+        </div>
+
+        <div class="summary-line">
+          <span class="label-md muted">Recibes</span>
+          <span class="mono" id="withdrawSummary">1,00 USDC</span>
+        </div>
+        <div class="summary-line summary-line--soft">
+          <span class="label-sm muted">Comisión de red</span>
+          <span class="label-sm success">0 USDC · la cubre Parla</span>
+        </div>
+
+        <div class="wallet-dest">
+          <span class="wallet-dest__icon"><span class="ms" aria-hidden="true">account_balance_wallet</span></span>
+          <div class="wallet-dest__text">
+            <span class="label-md">Wallet Polygon</span>
+            <span class="mono label-sm muted">0x7f3a…9c2e</span>
+          </div>
+          <span class="badge badge--success">Conectada</span>
+        </div>
+
+        <p class="field-error" id="withdrawError" role="alert" hidden>El mínimo es 100 monedas.</p>
+        <button class="btn btn--primary btn--block" type="button" id="confirmWithdraw">Retirar · 1,00 USDC</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-root" id="sheetChat" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet sheet--chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head sheet__head--chat">
+        <div class="chat-head">
+          <img class="avatar avatar--sm" id="chatAvatar" src="assets/img/mariana.jpg" alt="">
+          <div>
+            <h2 class="title-md" id="chatTitle">Mariana Costa</h2>
+            <span class="label-sm success">En línea · Chat gratis</span>
+          </div>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar chat">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="chat-translate">
+        <span class="ms" aria-hidden="true">translate</span>
+        Traducción IA activa · gratis
+      </div>
+      <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+      <div class="chat-quick" id="chatQuick"></div>
+      <form class="chat-form" id="chatForm">
+        <label class="sr-only" for="chatInput">Escribe un mensaje</label>
+        <input class="chat-input" id="chatInput" type="text" placeholder="Escribe un mensaje…" autocomplete="off">
+        <button class="chat-send" type="submit" aria-label="Enviar mensaje">
+          <span class="ms" aria-hidden="true">send</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sheet-root" id="sheetSummary" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <div class="sheet__body sheet__body--center">
+        <div class="summary-icon"><span class="ms" aria-hidden="true">check_circle</span></div>
+        <h2 class="headline-md" id="summaryTitle">Llamada finalizada</h2>
+        <p class="body-md muted" id="summarySub">Con Mariana Costa</p>
+
+        <div class="summary-grid">
+          <div>
+            <span class="label-sm muted">Duración</span>
+            <span class="mono" id="summaryDuration">02:14</span>
+          </div>
+          <div>
+            <span class="label-sm muted">Coste</span>
+            <span class="mono" id="summaryCost">0 monedas</span>
+          </div>
+          <div>
+            <span class="label-sm muted">Saldo</span>
+            <span class="mono" id="summaryBalance">140</span>
+          </div>
+        </div>
+
+        <p class="summary-note" id="summaryNote">Aprovechaste tu primer minuto gratis.</p>
+
+        <div class="summary-actions">
+          <button class="btn btn--secondary" type="button" data-close-sheet>Listo</button>
+          <button class="btn btn--primary" type="button" id="callAgain">Llamar de nuevo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-root" id="sheetProfile" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <div>
+          <h2 class="headline-md" id="editProfileTitle">Editar perfil</h2>
+          <p class="label-sm muted">Así te ven las personas antes de llamarte.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="sheet__body">
+        <label class="field-label" for="editName">Nombre</label>
+        <div class="field"><input class="field__input" id="editName" type="text" value="Elena Vargas" maxlength="40"></div>
+
+        <label class="field-label" for="editCity">Ciudad</label>
+        <div class="field"><input class="field__input" id="editCity" type="text" value="Ciudad de México" maxlength="40"></div>
+
+        <label class="field-label" for="editBio">Tu saludo</label>
+        <div class="field field--textarea">
+          <textarea class="field__input" id="editBio" rows="3" maxlength="140">Practico idiomas todas las tardes. Te ayudo con español y con charlas tranquilas.</textarea>
+        </div>
+        <p class="fine-print fine-print--left"><span id="bioCount">92</span>/140 caracteres</p>
+
+        <button class="btn btn--primary btn--block" type="button" id="saveProfile">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ============ P2P call (unlimited, E2E) ============ -->
+  <section class="p2p" id="p2pScreen" hidden aria-label="Llamada P2P">
+    <div class="p2p__top">
+      <button class="p2p__icon" type="button" data-p2p-close aria-label="Cerrar">
+        <span class="ms" aria-hidden="true">close</span>
+      </button>
+      <span class="p2p__badge"><span class="ms" aria-hidden="true">lock</span><span>E2E · P2P</span></span>
+      <span class="p2p__timer mono" id="p2pTimer">00:00</span>
+    </div>
+
+    <div class="p2p__lobby" id="p2pLobby">
+      <div class="p2p__hero">
+        <span class="p2p__hero-icon" aria-hidden="true"><span class="ms ms--fill">graphic_eq</span></span>
+        <h2>Llamadas P2P con 5 min gratis</h2>
+        <p>Habla 5 minutos gratis en cada conexión, sin límite de duración. El audio y el video van directos entre los dos navegadores, cifrados E2E.</p>
+      </div>
+
+      <div class="p2p__card">
+        <div class="p2p__tabs" role="group" aria-label="Crear o unirme">
+          <button type="button" data-p2p-tab="create" aria-pressed="true">Crear sala</button>
+          <button type="button" data-p2p-tab="join" aria-pressed="false">Unirme</button>
+        </div>
+
+        <div class="p2p__pane" data-p2p-pane="create">
+          <button class="p2p__btn" type="button" data-p2p-create>
+            <span class="ms" aria-hidden="true">add</span>
+            <span>Crear sala y esperar</span>
+          </button>
+          <div class="p2p__code" id="p2pCodeBox" hidden>
+            <span class="p2p__code-label">Código de sala</span>
+            <span class="p2p__code-value" id="p2pCode">------</span>
+            <div class="p2p__code-actions">
+              <button class="p2p__btn p2p__btn--ghost" type="button" data-p2p-copy>
+                <span class="ms" aria-hidden="true">content_copy</span><span>Copiar</span>
+              </button>
+              <button class="p2p__btn p2p__btn--ghost" type="button" data-p2p-share>
+                <span class="ms" aria-hidden="true">arrow_forward</span><span>Compartir</span>
+              </button>
+            </div>
+          </div>
+          <p class="p2p__hint">Comparte el código. La llamada empieza sola y los primeros 5 minutos son gratis.</p>
+        </div>
+
+        <div class="p2p__pane" data-p2p-pane="join" hidden>
+          <div class="p2p__field">
+            <label for="p2pJoinCode">Código de la sala</label>
+            <input id="p2pJoinCode" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ABC123">
+          </div>
+          <button class="p2p__btn" type="button" data-p2p-join>
+            <span class="ms" aria-hidden="true">arrow_forward</span>
+            <span>Entrar a la sala</span>
+          </button>
+          <p class="p2p__balance" id="p2pBalance" hidden></p>
+          <p class="p2p__hint">Pídele el código a quien creó la sala. Tienes 5 minutos gratis.</p>
+        </div>
+
+        <p class="p2p__error" id="p2pError" role="alert" hidden></p>
+      </div>
+
+      <p class="p2p__lobby-status" id="p2pLobbyStatus" role="status" aria-live="polite" hidden></p>
+
+      <p class="p2p__note">
+        <span class="ms" aria-hidden="true">lock</span>
+        <span>Cifrado E2E: Parla no escucha ni graba. 5 min gratis por conexión; después, 20/min.</span>
+      </p>
+    </div>
+
+    <div class="p2p__stage" id="p2pStage" hidden>
+      <video class="p2p__remote" id="p2pRemote" autoplay playsinline hidden></video>
+      <div class="p2p__billing" id="p2pBilling" hidden>
+        <div class="p2p__billing-row">
+          <span class="p2p__billing-label" id="p2pBillingLabel">5:00 gratis</span>
+          <span class="p2p__billing-rate" id="p2pBillingRate">20/min después</span>
+        </div>
+        <div class="p2p__billing-track"><span id="p2pBillingBar"></span></div>
+      </div>
+      <div class="p2p__placeholder" id="p2pPlaceholder">
+        <span class="ms" aria-hidden="true">graphic_eq</span>
+        <p id="p2pPlaceholderText">Esperando a que entre alguien…</p>
+      </div>
+      <video class="p2p__local" id="p2pLocal" autoplay playsinline muted hidden></video>
+      <div class="p2p__status"><span class="dot" aria-hidden="true"></span><span id="p2pStatus">Conectando…</span></div>
+    </div>
+
+    <div class="p2p__controls" id="p2pControls" hidden>
+      <button class="p2p__control" type="button" data-p2p-mute aria-pressed="false">
+        <span class="ms" aria-hidden="true">mic</span><span>Silencio</span>
+      </button>
+      <button class="p2p__control" type="button" data-p2p-cam aria-pressed="false">
+        <span class="ms" aria-hidden="true">videocam</span><span>Video</span>
+      </button>
+      <button class="p2p__control p2p__control--end" type="button" data-p2p-end>
+        <span class="ms ms--fill" aria-hidden="true">call_end</span><span>Finalizar</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="mini-call" id="miniCall" hidden>
+    <button class="mini-call__main" type="button" id="miniReturn" aria-label="Volver a la llamada">
+      <img id="miniPhoto" src="assets/img/mariana.jpg" alt="">
+      <span class="mini-call__name" id="miniName">Mariana Costa</span>
+      <span class="mono" id="miniTimer">00:00</span>
+    </button>
+    <button class="mini-call__end" type="button" id="miniEnd" aria-label="Finalizar llamada">
+      <span class="ms" aria-hidden="true">call_end</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<script src="assets/js/vendor/peerjs.min.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/p2p.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

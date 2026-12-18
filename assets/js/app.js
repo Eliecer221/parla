@@ -44,6 +44,7 @@
   const HOSTS = [
     {
       id: 'mariana', name: 'Mariana Costa', country: 'Brasil', language: 'Portugués',
+      tz: 'America/Sao_Paulo', speechLang: 'pt-BR', voice: "Oi! Que bom te ver por aqui. Vamos falar de música e do Rio?",
       ai: true, rate: 20, videoRate: 35, freeFirst: true, img: 'assets/img/mariana.jpg',
       topics: ['idiomas', 'viajes'],
       bio: 'Te ayudo a soltar tu portugués con charlas sobre música, viajes por Río y consejos locales en sesiones de 5 a 15 minutos.',
@@ -64,6 +65,7 @@
     },
     {
       id: 'mateo', name: 'Mateo Ríos', country: 'Argentina', language: 'Programación',
+      tz: 'America/Argentina/Buenos_Aires', speechLang: 'es-AR', voice: "¡Hola! Soy Mateo. Traé tu código y lo revisamos juntos.",
       ai: false, rate: 28, videoRate: 43, freeFirst: false, img: 'assets/img/mateo.jpg',
       topics: ['programacion'],
       bio: 'Reviso tu código en vivo, resolvemos bugs juntos y te explico arquitectura sin vueltas en sesiones cortas.',
@@ -84,6 +86,7 @@
     },
     {
       id: 'lucia', name: 'Lucía Ferrer', country: 'España', language: 'Cocina',
+      tz: 'Europe/Madrid', speechLang: 'es-ES', voice: "¡Hola! Soy Lucía. Hoy cocinamos algo rico, ¿te animas?",
       ai: false, rate: 24, videoRate: 39, freeFirst: true, img: 'assets/img/lucia.jpg',
       topics: ['cocina'],
       bio: 'Cocinamos juntos una receta sencilla por videollamada y te paso mis trucos de cocina mediterránea.',
@@ -104,6 +107,7 @@
     },
     {
       id: 'kenji', name: 'Kenji Watanabe', country: 'Japón', language: 'Idiomas',
+      tz: 'Asia/Tokyo', speechLang: 'ja-JP', voice: "こんにちは、健二です。ゆっくり日本語を話しましょう。",
       ai: true, rate: 32, videoRate: 47, freeFirst: false, img: 'assets/img/kenji.jpg',
       topics: ['idiomas'],
       bio: 'Practica japonés conversacional conmigo. Hablamos despacio y con traducción IA en vivo.',
@@ -124,6 +128,7 @@
     },
     {
       id: 'amara', name: 'Amara Okafor', country: 'Nigeria', language: 'Viajes',
+      tz: 'Africa/Lagos', speechLang: 'en-NG', voice: "Hi! I am Amara. Let us talk about travel and practise English.",
       ai: true, rate: 18, videoRate: 33, freeFirst: true, img: 'assets/img/amara.jpg',
       topics: ['viajes'],
       bio: 'Te cuento cómo viajar por África Occidental con poco presupuesto y te ayudo con tu inglés.',
@@ -144,6 +149,7 @@
     },
     {
       id: 'theo', name: 'Théo Laurent', country: 'Francia', language: 'Idiomas',
+      tz: 'Europe/Paris', speechLang: 'fr-FR', voice: "Salut ! Moi c’est Théo. On parle de cinéma et de voyages ?",
       ai: true, rate: 22, videoRate: 37, freeFirst: false, img: 'assets/img/theo.jpg',
       topics: ['idiomas', 'viajes'],
       bio: 'Conversación en francés sobre cine, viajes y cultura. Corrijo tu pronunciación sin interrumpir.',
@@ -164,6 +170,7 @@
     },
     {
       id: 'sofia', name: 'Sofía Méndez', country: 'México', language: 'Cocina',
+      tz: 'America/Mexico_City', speechLang: 'es-MX', voice: "¡Hola! Soy Sofía. ¿Qué se te antoja cocinar hoy?",
       ai: false, rate: 16, videoRate: 31, freeFirst: true, img: 'assets/img/sofia.jpg',
       topics: ['cocina'],
       bio: 'Te enseño recetas mexicanas de todos los días: mole, salsas y pan dulce en charlas de 10 minutos.',
@@ -184,6 +191,7 @@
     },
     {
       id: 'noah', name: 'Noah Berg', country: 'Alemania', language: 'Programación',
+      tz: 'Europe/Berlin', speechLang: 'de-DE', voice: "Hallo! Ich bin Noah. Wollen wir zusammen programmieren?",
       ai: true, rate: 30, videoRate: 45, freeFirst: false, img: 'assets/img/noah.jpg',
       topics: ['programacion'],
       bio: 'Pair programming en inglés o alemán. Revisamos tests, rendimiento y buenas prácticas.',
@@ -289,6 +297,43 @@
     'Chat gratis': 'Free chat',
     'Llamar': 'Call',
     '1er min gratis': '1st min free',
+    'Libre ahora': 'Free now',
+    'Cómo funciona': 'How it works',
+    'Llamadas P2P ilimitadas': 'Unlimited P2P calls',
+    'Directas, cifradas E2E y sin costo por minuto.': 'Direct, E2E-encrypted, and free per minute.',
+    'Nuevo': 'New',
+    'Crear sala': 'Create room',
+    'Unirme': 'Join',
+    'Habla todo lo que quieras, sin reloj ni monedas. El audio y el video van directos entre los dos navegadores.': 'Talk as long as you like, with no clock or coins. Audio and video go directly between the two browsers.',
+    'Crear sala y esperar': 'Create room & wait',
+    'Código de sala': 'Room code',
+    'Copiar': 'Copy',
+    'Compartir': 'Share',
+    'Comparte el código. Cuando entre alguien, la llamada empieza sola.': 'Share the code. When someone joins, the call starts on its own.',
+    'Código de la sala': 'Room code',
+    'Entrar a la sala': 'Join room',
+    'Pídele el código a quien creó la sala.': 'Ask whoever created the room for the code.',
+    'Cifrado E2E: Parla no escucha ni graba la llamada. Las llamadas P2P son gratis e ilimitadas.': 'E2E encrypted: Parla does not listen to or record the call. P2P calls are free and unlimited.',
+    'Esperando a que entre alguien…': 'Waiting for someone to join…',
+    'Conectando…': 'Connecting…',
+    'Silencio': 'Mute',
+    'Finalizar': 'End',
+    'Llamadas P2P con 5 min gratis': 'P2P calls with 5 min free',
+    'Habla 5 minutos gratis en cada conexión. El audio y el video van directos entre los dos navegadores, cifrados E2E.': 'Talk free for 5 minutes on every connection. Audio and video go directly between the two browsers, E2E-encrypted.',
+    'Habla 5 minutos gratis en cada conexión, sin límite de duración. El audio y el video van directos entre los dos navegadores, cifrados E2E.': 'Talk free for 5 minutes on every connection, with no time limit. Audio and video go directly between the two browsers, E2E-encrypted.',
+    'Cifradas E2E. Después, 20/min.': 'E2E-encrypted. Then 20/min.',
+    '5 min gratis': '5 min free',
+    'En llamada · cobrando 20/min': 'On call · 20/min',
+    'En llamada · ganando 20/min': 'On call · earning 20/min',
+    'Comparte el código. La llamada empieza sola y los primeros 5 minutos son gratis.': 'Share the code. The call starts on its own and the first 5 minutes are free.',
+    'Pídele el código a quien creó la sala. Tienes 5 minutos gratis.': 'Ask whoever created the room for the code. You get 5 free minutes.',
+    'Cifrado E2E: Parla no escucha ni graba. 5 min gratis por conexión; después, 20/min.': 'E2E encrypted: Parla does not listen or record. 5 free minutes per connection; then 20/min.',
+    'Invita y ganen 60 monedas': 'Invite friends, both get 60 coins',
+    'Comparte tu enlace. Tu amigo empieza con 60 monedas y tú también.': 'Share your link. Your friend starts with 60 coins and so do you.',
+    'hora local': 'local time',
+    'Escuchar saludo': 'Hear hello',
+    'Detener saludo': 'Stop hello',
+    'Este navegador no puede reproducir el saludo.': 'This browser cannot play the hello.',
     'Recibes llamadas': 'Receiving calls',
     'Voz': 'Voice',
     'Video': 'Video',
@@ -596,6 +641,21 @@
         </div>
       </header>
 
+      <div class="host-card__signals">
+        <span class="host-card__local">
+          <span class="host-card__free-now"><span class="dot" aria-hidden="true"></span>${t('Libre ahora')}</span>
+          <span class="host-card__time">
+            <span class="ms" aria-hidden="true">schedule</span>
+            <span class="mono" data-local-time="${host.id}">--:--</span>
+            <span class="host-card__tz">${t('hora local')}</span>
+          </span>
+        </span>
+        <button class="voice-btn" type="button" data-voice="${host.id}" aria-label="${t('Escuchar saludo')} · ${esc(host.name)}">
+          <span class="ms" aria-hidden="true">play_arrow</span>
+          <span data-voice-label>${t('Escuchar saludo')}</span>
+        </button>
+      </div>
+
       <p class="host-card__quote">“${esc(host.bio)}”</p>
 
       <div class="host-card__tags">
@@ -615,6 +675,69 @@
     </article>
   `;
 
+  const localTimeFor = (tz) => {
+    try {
+      return new Intl.DateTimeFormat(state.lang === 'en' ? 'en-US' : 'es-ES', {
+        hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz,
+      }).format(new Date());
+    } catch (err) {
+      return '--:--';
+    }
+  };
+
+  const updateLocalTimes = () => {
+    $$('[data-local-time]').forEach((el) => {
+      const host = hostById(el.dataset.localTime);
+      if (host) el.textContent = localTimeFor(host.tz);
+    });
+  };
+
+  let speakingId = null;
+
+  const resetVoiceButtons = () => {
+    $$('[data-voice]').forEach((btn) => {
+      btn.classList.remove('is-playing');
+      const icon = btn.querySelector('.ms');
+      if (icon) icon.textContent = 'play_arrow';
+      const label = btn.querySelector('[data-voice-label]');
+      if (label) label.textContent = t('Escuchar saludo');
+    });
+  };
+
+  const stopVoice = () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    speakingId = null;
+    resetVoiceButtons();
+  };
+
+  const playVoice = (host, btn) => {
+    if (!('speechSynthesis' in window)) {
+      toast(t('Este navegador no puede reproducir el saludo.'));
+      return;
+    }
+    if (speakingId === host.id) {
+      stopVoice();
+      return;
+    }
+    stopVoice();
+    const utterance = new SpeechSynthesisUtterance(host.voice);
+    utterance.lang = host.speechLang;
+    utterance.rate = 0.95;
+    utterance.onend = () => {
+      if (speakingId === host.id) stopVoice();
+    };
+    utterance.onerror = () => {
+      if (speakingId === host.id) stopVoice();
+    };
+    speakingId = host.id;
+    btn.classList.add('is-playing');
+    const icon = btn.querySelector('.ms');
+    if (icon) icon.textContent = 'stop';
+    const label = btn.querySelector('[data-voice-label]');
+    if (label) label.textContent = t('Detener saludo');
+    window.speechSynthesis.speak(utterance);
+  };
+
   const renderFeed = () => {
     const list = state.topic === 'todos'
       ? HOSTS
@@ -629,6 +752,8 @@
       chip.classList.toggle('is-selected', selected);
       chip.setAttribute('aria-pressed', String(selected));
     });
+
+    updateLocalTimes();
   };
 
   const historyRow = (entry) => {
@@ -940,6 +1065,7 @@
   };
 
   const startCall = (hostId) => {
+    stopVoice();
     const host = hostById(hostId);
     if (!host) return;
 
@@ -1136,6 +1262,7 @@
   };
 
   const openChat = (hostId) => {
+    stopVoice();
     const host = hostById(hostId);
     if (!host) return;
     chatState.host = host;
@@ -1296,10 +1423,15 @@
   els.hostToggle.addEventListener('click', () => setHostMode(!state.hostMode));
 
   document.addEventListener('click', (event) => {
-    const target = event.target.closest('[data-go],[data-nav],[data-open],[data-close-sheet],[data-toast],[data-topic],[data-call-filter],[data-call],[data-chat],[data-pack],[data-pay],[data-step],[data-amount],[data-theme-value],[data-lang-value],[data-switch],[data-action],[data-quick]');
+    const target = event.target.closest('[data-go],[data-nav],[data-open],[data-close-sheet],[data-toast],[data-topic],[data-call-filter],[data-call],[data-chat],[data-pack],[data-pay],[data-step],[data-amount],[data-theme-value],[data-lang-value],[data-switch],[data-action],[data-quick],[data-voice]');
     if (!target) return;
 
     if (target.dataset.action === 'enable-host') { setHostMode(true); return; }
+    if (target.dataset.voice) {
+      const host = hostById(target.dataset.voice);
+      if (host) playVoice(host, target);
+      return;
+    }
     if (target.dataset.toast) { toast(target.dataset.toast, 'Terms & privacy available at parla.app'); return; }
 
     if (target.dataset.go) { setView(target.dataset.go); return; }
@@ -1377,7 +1509,9 @@
     if (target.dataset.themeValue) {
       state.theme = target.dataset.themeValue;
       save();
-      applyTheme();
+    
+
+  applyTheme();
       return;
     }
 
@@ -1479,8 +1613,119 @@
      Init
      ======================================================================== */
 
+  /* ========================================================================
+     Referral + P2P bridge
+     ======================================================================== */
+
+  const INVITE_KEY = 'parla.invite.code';
+  const INVITE_CLAIMED = 'parla.invite.claimed';
+  const REF_BONUS = 60;
+
+  const getInviteCode = () => {
+    let code = null;
+    try { code = localStorage.getItem(INVITE_KEY); } catch (err) { /* storage blocked */ }
+    if (!code) {
+      code = `PARLA-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      try { localStorage.setItem(INVITE_KEY, code); } catch (err) { /* storage blocked */ }
+    }
+    return code;
+  };
+
+  const inviteLink = () => `${window.location.origin}${window.location.pathname}?ref=${getInviteCode()}`;
+
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  const initReferral = () => {
+    const codeEl = $('#inviteCode');
+    if (codeEl) codeEl.textContent = getInviteCode();
+
+    const copyBtn = $('#inviteCopy');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const ok = await copyText(inviteLink());
+        toast(
+          ok ? 'Enlace copiado. Compártelo y ganen 60 monedas.' : inviteLink(),
+          ok ? 'Link copied. Share it and you both get 60 coins.' : inviteLink(),
+        );
+      });
+    }
+
+    const shareBtn = $('#inviteShare');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', async () => {
+        const text = state.lang === 'en'
+          ? `Join me on Parla and start with ${REF_BONUS} coins.`
+          : `Únete a Parla y empieza con ${REF_BONUS} monedas.`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Parla', text, url: inviteLink() });
+            return;
+          } catch (err) { /* cancelled */ }
+        }
+        const ok = await copyText(`${text} ${inviteLink()}`);
+        toast(ok ? 'Enlace copiado' : inviteLink(), ok ? 'Link copied' : inviteLink());
+      });
+    }
+
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    let claimed = null;
+    try { claimed = localStorage.getItem(INVITE_CLAIMED); } catch (err) { /* storage blocked */ }
+    if (ref && !claimed) {
+      try { localStorage.setItem(INVITE_CLAIMED, '1'); } catch (err) { /* storage blocked */ }
+      state.balance += REF_BONUS;
+      state.tx.unshift({
+        id: `ref-${Date.now()}`,
+        kind: 'bonus',
+        title: 'Bono de invitación',
+        when: 'Hoy',
+        amount: REF_BONUS,
+      });
+      save();
+      renderBalance();
+      renderHistory();
+      setTimeout(() => toast(
+        `Bono de bienvenida · +${REF_BONUS} monedas`,
+        `Welcome bonus · +${REF_BONUS} coins`,
+      ), 900);
+    }
+  };
+
+  window.ParlaApp = {
+    getBalance: () => state.balance,
+    spendCoins: (amount, title) => {
+      if (!Number.isFinite(amount) || amount <= 0) return false;
+      if (state.balance < amount) return false;
+      state.balance -= amount;
+      state.tx.unshift({ id: `p2p-${Date.now()}`, kind: 'call', title, when: 'Ahora', amount: -amount });
+      save();
+      renderBalance();
+      renderHistory();
+      return true;
+    },
+    earnCoins: (amount, title) => {
+      if (!Number.isFinite(amount) || amount <= 0) return false;
+      state.balance += amount;
+      state.tx.unshift({ id: `p2p-${Date.now()}`, kind: 'earning', title, when: 'Ahora', amount });
+      save();
+      renderBalance();
+      renderHistory();
+      return true;
+    },
+    toast: (es, en) => toast(es, en),
+  };
+
   applyTheme();
   applyLang();
+  initReferral();
   setView(window.location.hash.replace('#', '') || 'explorar', { updateHash: false });
   if (!window.location.hash) history.replaceState(null, '', '#explorar');
+  updateLocalTimes();
+  setInterval(updateLocalTimes, 60000);
 })();

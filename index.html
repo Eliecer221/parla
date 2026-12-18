@@ -4,679 +4,624 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FAF8FF">
-  <meta name="description" content="Parla — conversaciones en vivo pagadas por minuto, con traducción IA y retiro en USDC.">
-  <title>Parla — Explorar anfitriones</title>
+  <meta name="description" content="Parla — llama, haz videollamada o chatea con personas reales. Traducción IA en vivo, en los dos sentidos. Empieza gratis y gana monedas por minuto.">
+  <title>Parla — Habla con el mundo entero</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230037B0'/%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='26' width='6' height='12' rx='3'/%3E%3Crect x='24' y='18' width='6' height='28' rx='3'/%3E%3Crect x='34' y='22' width='6' height='20' rx='3'/%3E%3Crect x='44' y='28' width='6' height='8' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Parla">
+  <meta property="og:title" content="Parla — Habla con el mundo entero">
+  <meta property="og:description" content="Llama, haz videollamada o chatea con personas reales. Traducción IA en vivo. Empieza gratis y gana monedas por minuto.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/img/icon-512.png">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
 </head>
 <body>
-  <div class="app" id="app">
+  <a class="skip-link" href="#main" data-es="Saltar al contenido" data-en="Skip to content">Saltar al contenido</a>
 
-    <!-- ============ Header ============ -->
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand__mark" aria-hidden="true"><span class="ms ms--fill">graphic_eq</span></div>
-        <div class="brand__text">
-          <span class="brand__name">Parla</span>
-          <span class="brand__sub">Voz y video · +18</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <button class="coin-pill" type="button" data-go="monedero" aria-label="Saldo de monedas. Ir a recargar">
-          <span class="ms ms--fill coin-pill__icon" aria-hidden="true">monetization_on</span>
-          <span class="mono" data-balance>140</span>
-        </button>
-
-        <div class="host-toggle">
-          <span class="host-toggle__label">Cobrar</span>
-          <button class="switch" id="hostToggle" type="button" role="switch" aria-checked="true" aria-label="Activar cobro por llamadas">
-            <span class="switch__thumb"></span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- ============ Views ============ -->
-    <main class="app-main">
-
-      <!-- Explorar -->
-      <section class="view is-active" id="view-explorar" data-view="explorar" aria-labelledby="explorarTitle">
-        <div class="host-status" id="hostStatus" data-on="true">
-          <div class="host-status__left">
-            <span class="host-status__dot" aria-hidden="true"></span>
-            <div class="host-status__text">
-              <span class="host-status__title" id="hostStatusTitle">Recibes llamadas · Voz 20/min</span>
-              <span class="host-status__sub" id="hostStatusSub">Video 35/min · Retiro en USDC</span>
-            </div>
-          </div>
-          <button class="btn btn--quiet btn--sm" type="button" id="hostStatusAction" data-open="rates">Tarifas</button>
-        </div>
-
-        <div class="section-head">
-          <h1 class="title-md" id="explorarTitle">Personas en línea</h1>
-          <span class="ai-hint">
-            <span class="ms" aria-hidden="true">translate</span>
-            Traducción IA
-          </span>
-        </div>
-
-        <div class="chips" id="topicFilters" role="group" aria-label="Filtrar por tema">
-          <button class="chip is-selected" type="button" data-topic="todos" aria-pressed="true">Todos</button>
-          <button class="chip" type="button" data-topic="idiomas" aria-pressed="false">Idiomas</button>
-          <button class="chip" type="button" data-topic="viajes" aria-pressed="false">Viajes</button>
-          <button class="chip" type="button" data-topic="programacion" aria-pressed="false">Programación</button>
-          <button class="chip" type="button" data-topic="cocina" aria-pressed="false">Cocina</button>
-        </div>
-
-        <div class="feed" id="hostFeed" aria-live="polite"></div>
-        <p class="feed-end">Eso es todo por ahora. Vuelve más tarde para descubrir nuevas personas.</p>
-      </section>
-
-      <!-- Llamadas -->
-      <section class="view" id="view-llamadas" data-view="llamadas" aria-labelledby="llamadasTitle">
-        <div class="page-head">
-          <h1 class="headline-lg" id="llamadasTitle">Llamadas</h1>
-          <p class="body-md muted">Tu historial de voz y video, con lo que ganaste y gastaste.</p>
-        </div>
-
-        <div class="segmented" id="callFilters" role="group" aria-label="Filtrar llamadas">
-          <button class="segmented__btn is-active" type="button" data-call-filter="todas" aria-pressed="true">Todas</button>
-          <button class="segmented__btn" type="button" data-call-filter="salientes" aria-pressed="false">Salientes</button>
-          <button class="segmented__btn" type="button" data-call-filter="entrantes" aria-pressed="false">Entrantes</button>
-        </div>
-
-        <div class="stats-card">
-          <div class="stats-card__item">
-            <span class="stats-card__label">Ganado</span>
-            <span class="mono stats-card__value success" id="statEarned">1.783</span>
-            <span class="stats-card__unit">monedas</span>
-          </div>
-          <div class="stats-card__item">
-            <span class="stats-card__label">Gastado</span>
-            <span class="mono stats-card__value" id="statSpent">664</span>
-            <span class="stats-card__unit">monedas</span>
-          </div>
-          <div class="stats-card__item">
-            <span class="stats-card__label">Tiempo</span>
-            <span class="mono stats-card__value" id="statTime">1 h 37 m</span>
-            <span class="stats-card__unit">en llamada</span>
-          </div>
-        </div>
-
-        <div class="list" id="callList"></div>
-      </section>
-
-      <!-- Monedero -->
-      <section class="view" id="view-monedero" data-view="monedero" aria-labelledby="monederoTitle">
-        <div class="page-head">
-          <h1 class="headline-lg" id="monederoTitle">Monedero</h1>
-          <p class="body-md muted">Monedas para llamar, ganancias y retiros en USDC.</p>
-        </div>
-
-        <div class="balance-card">
-          <div class="balance-card__top">
-            <span class="balance-card__label">Saldo disponible</span>
-            <span class="balance-card__chip">
-              <span class="ms ms--fill" aria-hidden="true">account_balance_wallet</span>
-              Parla
-            </span>
-          </div>
-          <div class="balance-card__amount">
-            <span class="mono" data-balance>140</span>
-            <span class="balance-card__unit">monedas</span>
-          </div>
-          <div class="balance-card__usdc">
-            <span class="ms" aria-hidden="true">currency_exchange</span>
-            <span class="mono" id="balanceUsdc">≈ 1,40 USDC</span>
-          </div>
-          <div class="balance-card__actions">
-            <button class="btn btn--inverse" type="button" data-open="recharge">
-              <span class="ms" aria-hidden="true">add</span>
-              Recargar
-            </button>
-            <button class="btn btn--ghost-inverse" type="button" data-open="withdraw">
-              <span class="ms" aria-hidden="true">north_east</span>
-              Retirar USDC
-            </button>
-          </div>
-        </div>
-
-        <div class="earnings-card">
-          <div class="earnings-card__icon"><span class="ms" aria-hidden="true">trending_up</span></div>
-          <div class="earnings-card__text">
-            <span class="label-md muted">Ganado esta semana</span>
-            <span class="mono earnings-card__value" id="weekEarnings">1.783</span>
-            <span class="label-sm muted" id="weekEarningsSub">70 min como anfitriona · 3 llamadas</span>
-          </div>
-          <span class="badge badge--success">+18%</span>
-        </div>
-
-        <div class="section-head section-head--stack">
-          <h2 class="title-md">Recargar monedas</h2>
-          <p class="label-sm muted">1 moneda ≈ 0,01 USDC</p>
-        </div>
-
-        <div class="packs" id="packs" role="group" aria-label="Paquetes de monedas"></div>
-
-        <div class="pay-methods" id="payMethods" role="group" aria-label="Método de pago">
-          <button class="pay-method is-selected" type="button" data-pay="USDC" aria-pressed="true">
-            <span class="ms" aria-hidden="true">currency_exchange</span>
-            USDC
-          </button>
-          <button class="pay-method" type="button" data-pay="Tarjeta" aria-pressed="false">
-            <span class="ms" aria-hidden="true">payments</span>
-            Tarjeta
-          </button>
-          <button class="pay-method" type="button" data-pay="SPEI" aria-pressed="false">
-            <span class="ms" aria-hidden="true">account_balance</span>
-            SPEI
-          </button>
-        </div>
-
-        <button class="btn btn--primary btn--block" id="rechargeBtn" type="button" data-open="recharge">
-          Recargar · $2,85
-        </button>
-        <p class="fine-print">
-          <span class="ms" aria-hidden="true">lock</span>
-          Pago protegido. Las monedas no caducan.
-        </p>
-
-        <div class="section-head">
-          <h2 class="title-md">Movimientos</h2>
-          <button class="link-btn" type="button" data-go="llamadas">Ver llamadas</button>
-        </div>
-        <div class="list list--compact" id="txList"></div>
-      </section>
-
-      <!-- Perfil -->
-      <section class="view" id="view-perfil" data-view="perfil" aria-labelledby="perfilTitle">
-        <div class="page-head">
-          <h1 class="headline-lg" id="perfilTitle">Perfil</h1>
-        </div>
-
-        <div class="profile-card">
-          <div class="profile-card__avatar">
-            <img id="profileAvatar" src="assets/img/elena.jpg" alt="Foto de Elena Vargas">
-            <span class="profile-card__status" aria-label="En línea"></span>
-          </div>
-          <div class="profile-card__info">
-            <h2 class="title-md" id="profileName">Elena Vargas</h2>
-            <p class="label-md muted" id="profileHandle">@elena.v · Ciudad de México</p>
-            <p class="label-sm muted" id="profileLangs">Español nativo · Inglés B2 · Portugués A2</p>
-          </div>
-          <button class="icon-btn" type="button" data-open="profile" aria-label="Editar perfil">
-            <span class="ms" aria-hidden="true">edit</span>
-          </button>
-        </div>
-
-        <div class="mini-stats">
-          <div class="mini-stats__item">
-            <span class="mono">4,9</span>
-            <span class="label-sm muted">valoración</span>
-          </div>
-          <div class="mini-stats__item">
-            <span class="mono" id="profileCalls">128</span>
-            <span class="label-sm muted">llamadas</span>
-          </div>
-          <div class="mini-stats__item">
-            <span class="mono">96%</span>
-            <span class="label-sm muted">respuesta</span>
-          </div>
-        </div>
-
-        <div class="section-head">
-          <h2 class="title-md">Tus tarifas</h2>
-          <button class="link-btn" type="button" data-open="rates">Editar</button>
-        </div>
-        <div class="card-list">
-          <div class="row">
-            <span class="row__icon"><span class="ms" aria-hidden="true">call</span></span>
-            <div class="row__text">
-              <span class="label-lg">Llamada de voz</span>
-              <span class="label-sm muted">Cobras por minuto</span>
-            </div>
-            <span class="mono rate-value" id="profileVoiceRate">20/min</span>
-          </div>
-          <div class="row">
-            <span class="row__icon"><span class="ms" aria-hidden="true">videocam</span></span>
-            <div class="row__text">
-              <span class="label-lg">Videollamada</span>
-              <span class="label-sm muted">Cámara + traducción IA</span>
-            </div>
-            <span class="mono rate-value" id="profileVideoRate">35/min</span>
-          </div>
-        </div>
-
-        <div class="section-head"><h2 class="title-md">Preferencias</h2></div>
-        <div class="card-list">
-          <div class="row">
-            <span class="row__icon"><span class="ms" aria-hidden="true">graphic_eq</span></span>
-            <div class="row__text">
-              <span class="label-lg">Recibir llamadas</span>
-              <span class="label-sm muted">Apareces en línea ahora</span>
-            </div>
-            <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Recibir llamadas" data-switch="hostMode">
-              <span class="switch__thumb"></span>
-            </button>
-          </div>
-          <div class="row">
-            <span class="row__icon"><span class="ms" aria-hidden="true">translate</span></span>
-            <div class="row__text">
-              <span class="label-lg">Traducción IA</span>
-              <span class="label-sm muted">Subtítulos en tus llamadas</span>
-            </div>
-            <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Traducción IA" data-switch="translation">
-              <span class="switch__thumb"></span>
-            </button>
-          </div>
-          <div class="row">
-            <span class="row__icon"><span class="ms" aria-hidden="true">notifications</span></span>
-            <div class="row__text">
-              <span class="label-lg">Notificaciones</span>
-              <span class="label-sm muted">Avisos de llamadas y pagos</span>
-            </div>
-            <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Notificaciones" data-switch="notifications">
-              <span class="switch__thumb"></span>
-            </button>
-          </div>
-        </div>
-
-        <div class="section-head"><h2 class="title-md">Apariencia</h2></div>
-        <div class="segmented segmented--full" id="themePicker" role="group" aria-label="Tema de la aplicación">
-          <button class="segmented__btn is-active" type="button" data-theme-value="light" aria-pressed="true">
-            <span class="ms" aria-hidden="true">light_mode</span> Claro
-          </button>
-          <button class="segmented__btn" type="button" data-theme-value="dark" aria-pressed="false">
-            <span class="ms" aria-hidden="true">dark_mode</span> Oscuro
-          </button>
-          <button class="segmented__btn" type="button" data-theme-value="system" aria-pressed="false">
-            <span class="ms" aria-hidden="true">smartphone</span> Sistema
-          </button>
-        </div>
-
-        <div class="section-head"><h2 class="title-md">Idioma</h2></div>
-        <div class="segmented segmented--full" id="langPicker" role="group" aria-label="Idioma de la aplicación">
-          <button class="segmented__btn is-active" type="button" data-lang-value="es" aria-pressed="true" data-no-i18n>
-            <span class="ms" aria-hidden="true">translate</span> Español
-          </button>
-          <button class="segmented__btn" type="button" data-lang-value="en" aria-pressed="false" data-no-i18n>
-            <span class="ms" aria-hidden="true">translate</span> English
-          </button>
-        </div>
-
-        <div class="section-head"><h2 class="title-md">Wallet USDC</h2></div>
-        <div class="wallet-card">
-          <div class="wallet-card__top">
-            <span class="wallet-card__net"><span class="ms" aria-hidden="true">shield</span> Polygon</span>
-            <span class="badge badge--success">Conectada</span>
-          </div>
-          <button class="wallet-card__address" type="button" id="copyAddress" aria-label="Copiar dirección de wallet">
-            <span class="mono">0x7f3a…9c2e</span>
-            <span class="ms" aria-hidden="true">content_copy</span>
-          </button>
-          <button class="btn btn--secondary btn--block" type="button" data-open="withdraw">
-            <span class="ms" aria-hidden="true">north_east</span>
-            Retirar USDC
-          </button>
-        </div>
-
-        <p class="app-footer">Parla · v1.0 · Solo mayores de 18<br>
-          <button class="link-btn" type="button" data-toast="Términos y privacidad disponibles en parla.app">Términos y privacidad</button>
-        </p>
-      </section>
-    </main>
-
-    <!-- ============ Bottom nav ============ -->
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item is-active" type="button" data-nav="explorar" aria-current="page">
-        <span class="nav-item__pill"><span class="ms" aria-hidden="true">explore</span></span>
-        <span class="nav-item__label">Explorar</span>
-      </button>
-      <button class="nav-item" type="button" data-nav="llamadas">
-        <span class="nav-item__pill"><span class="ms" aria-hidden="true">history</span></span>
-        <span class="nav-item__label">Llamadas</span>
-      </button>
-      <button class="nav-item" type="button" data-nav="monedero">
-        <span class="nav-item__pill"><span class="ms" aria-hidden="true">account_balance_wallet</span></span>
-        <span class="nav-item__label">Monedero</span>
-      </button>
-      <button class="nav-item" type="button" data-nav="perfil">
-        <span class="nav-item__pill"><span class="ms" aria-hidden="true">person</span></span>
-        <span class="nav-item__label">Perfil</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- ============ Call screen ============ -->
-  <section class="call" id="callScreen" hidden aria-label="Llamada en curso">
-    <div class="call__media">
-      <img id="callPhoto" src="assets/img/mariana.jpg" alt="">
-      <div class="call__scrim"></div>
-    </div>
-
-    <div class="call__top">
-      <button class="call__icon-btn" type="button" id="callMinimize" aria-label="Minimizar llamada">
-        <span class="ms" aria-hidden="true">keyboard_arrow_down</span>
-      </button>
-      <div class="call__timer" id="callTimerPill">
-        <span class="call__pulse" aria-hidden="true"></span>
-        <span class="mono" id="callTimer">00:00</span>
-      </div>
-      <span class="call__rate mono" id="callRateBadge">20/min</span>
-    </div>
-
-    <div class="call__body">
-      <div class="call__avatar">
-        <img id="callAvatar" src="assets/img/mariana.jpg" alt="">
-      </div>
-
-      <div class="call__identity">
-        <h2 class="headline-lg" id="callName">Mariana Costa</h2>
-        <p class="label-md" id="callMeta">Brasil · Portugués → Español</p>
-        <span class="call__ai" id="callAiBadge">
-          <span class="ms" aria-hidden="true">auto_awesome</span>
-          Traducción IA
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="site-brand" href="index.html" aria-label="Parla">
+        <span class="site-brand__mark" aria-hidden="true"><span class="ms ms--fill">graphic_eq</span></span>
+        <span class="site-brand__text">
+          <span class="site-brand__name">Parla</span>
+          <span class="site-brand__sub" data-es="Voz y video" data-en="Voice & video">Voz y video</span>
         </span>
-      </div>
+      </a>
 
-      <div class="call__wave" id="callWave" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="#como-funciona" data-es="Cómo funciona" data-en="How it works">Cómo funciona</a>
+        <a href="#traduccion" data-es="Traducción" data-en="Translation">Traducción</a>
+        <a href="#gana" data-es="Gana" data-en="Earn">Gana</a>
+        <a href="#seguridad" data-es="Seguridad" data-en="Safety">Seguridad</a>
+        <a href="#faq" data-es="Preguntas" data-en="FAQ">Preguntas</a>
+      </nav>
 
-      <div class="call__captions" id="callCaptions" aria-live="polite">
-        <p class="call__cap-orig" id="capOriginal">Vamos falar de música brasileira?</p>
-        <p class="call__cap-tr"><span class="ms" aria-hidden="true">translate</span><span id="capTranslated">¿Hablamos de música brasileña?</span></p>
-      </div>
-    </div>
-
-    <div class="call__footer">
-      <div class="call__cost">
-        <span class="call__cost-label">Coste</span>
-        <span class="mono call__cost-value" id="callCost">0,0</span>
-        <span class="call__cost-unit">monedas</span>
-        <span class="call__cost-free" id="callFreeNote">1er min gratis</span>
-      </div>
-
-      <div class="call__controls">
-        <button class="call__control" type="button" id="btnMute" aria-pressed="false" aria-label="Silenciar micrófono">
-          <span class="ms" aria-hidden="true">mic</span>
-          <span class="call__control-label">Silencio</span>
-        </button>
-        <button class="call__control" type="button" id="btnSpeaker" aria-pressed="false" aria-label="Activar altavoz">
-          <span class="ms" aria-hidden="true">volume_up</span>
-          <span class="call__control-label">Altavoz</span>
-        </button>
-        <button class="call__control" type="button" id="btnVideo" aria-pressed="false" aria-label="Activar video">
-          <span class="ms" aria-hidden="true">videocam_off</span>
-          <span class="call__control-label">Video</span>
-        </button>
-        <button class="call__control call__control--end" type="button" id="btnEnd" aria-label="Finalizar llamada">
-          <span class="ms ms--fill" aria-hidden="true">call_end</span>
-          <span class="call__control-label">Finalizar</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ Sheets ============ -->
-  <div class="sheet-root" id="sheetRates" hidden>
-    <div class="scrim" data-close-sheet></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ratesTitle">
-      <div class="sheet__grabber" aria-hidden="true"></div>
-      <header class="sheet__head">
-        <div>
-          <h2 class="headline-md" id="ratesTitle">Tus tarifas</h2>
-          <p class="label-sm muted">Lo que cobras por cada minuto.</p>
+      <div class="site-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
-          <span class="ms" aria-hidden="true">close</span>
-        </button>
-      </header>
-      <div class="sheet__body">
-        <div class="stepper-row">
-          <div class="stepper-row__text">
-            <span class="label-lg">Llamada de voz</span>
-            <span class="label-sm muted">Tarifa por minuto</span>
+        <a class="lbtn lbtn--primary lbtn--sm" href="app.html#explorar">
+          <span data-es="Abrir la app" data-en="Open the app">Abrir la app</span>
+          <span class="ms" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="landing">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div>
+          <span class="eyebrow">
+            <span class="ms" aria-hidden="true">public</span>
+            <span data-es="En el navegador · sin descargar" data-en="In your browser · nothing to download">En el navegador · sin descargar</span>
+          </span>
+
+          <h1>
+            <span data-es="Saluda al" data-en="Say hi to">Saluda al</span>
+            <span class="accent" data-es="mundo entero." data-en="the whole world.">mundo entero.</span>
+          </h1>
+
+          <p class="hero__lede" data-es="Llama, haz videollamada o chatea con personas reales. La traducción IA va en vivo, en los dos sentidos. 5 minutos gratis en cada llamada P2P y gana monedas por cada minuto que hablas." data-en="Call, video or chat with real people. AI translates live, both ways. 5 free minutes on every P2P call, and you earn coins for every minute you talk.">Llama, haz videollamada o chatea con personas reales. La traducción IA va en vivo, en los dos sentidos. Empieza gratis y gana monedas por cada minuto que hablas.</p>
+
+          <div class="hero__cta">
+            <a class="lbtn lbtn--primary" href="app.html#explorar">
+              <span data-es="Empezar gratis" data-en="Start free">Empezar gratis</span>
+              <span class="ms" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a class="lbtn lbtn--ghost" href="#gana">
+              <span class="ms" aria-hidden="true">payments</span>
+              <span data-es="Gana hablando" data-en="Get paid to talk">Gana hablando</span>
+            </a>
           </div>
-          <div class="stepper">
-            <button class="stepper__btn" type="button" data-step="voice" data-delta="-5" aria-label="Bajar tarifa de voz">
-              <span class="ms" aria-hidden="true">remove</span>
-            </button>
-            <span class="mono stepper__value" id="voiceRateValue">20</span>
-            <button class="stepper__btn" type="button" data-step="voice" data-delta="5" aria-label="Subir tarifa de voz">
+
+          <p class="hero__meta">
+            <span><span class="ms" aria-hidden="true">check_circle</span><span data-es="Gratis para empezar" data-en="Free to start">Gratis para empezar</span></span>
+            <span><span class="ms" aria-hidden="true">check_circle</span><span data-es="5 min gratis en llamadas P2P" data-en="5 free minutes on P2P calls">1er minuto de llamada gratis</span></span>
+            <span><span class="ms" aria-hidden="true">check_circle</span><span data-es="Solo +18" data-en="18+ only">Solo +18</span></span>
+          </p>
+        </div>
+
+        <div class="phone" aria-hidden="true">
+          <div class="phone__screen">
+            <div class="demo-call">
+              <div class="demo-call__top">
+                <span class="demo-call__live"><span class="dot"></span><span data-es="En llamada · 04:12" data-en="On a call · 04:12">En llamada · 04:12</span></span>
+                <span data-es="Traducción IA" data-en="AI translation">Traducción IA</span>
+              </div>
+
+              <div class="demo-call__person">
+                <img src="assets/img/mariana.jpg" alt="">
+                <div>
+                  <div class="demo-call__name">Mariana</div>
+                  <div class="demo-call__place" data-es="Brasil · Portugués" data-en="Brazil · Portuguese">Brasil · Portugués</div>
+                </div>
+                <span class="demo-call__price">20/min</span>
+              </div>
+
+              <div class="demo-call__caption">
+                <p class="demo-call__orig">Que legal! De onde você é?</p>
+                <p class="demo-call__tr" data-es="¡Qué bien! ¿De dónde eres?" data-en="That’s cool! Where are you from?">¡Qué bien! ¿De dónde eres?</p>
+                <span class="demo-call__note">
+                  <span class="ms" aria-hidden="true">translate</span>
+                  <span data-es="Traducido del portugués en vivo" data-en="Translated live from Portuguese">Traducido del portugués en vivo</span>
+                </span>
+              </div>
+
+              <div class="demo-call__controls">
+                <span class="demo-call__ctl"><span class="ms" aria-hidden="true">mic</span></span>
+                <span class="demo-call__ctl"><span class="ms" aria-hidden="true">volume_up</span></span>
+                <span class="demo-call__ctl"><span class="ms" aria-hidden="true">videocam</span></span>
+                <span class="demo-call__ctl demo-call__ctl--end"><span class="ms" aria-hidden="true">call_end</span></span>
+              </div>
+            </div>
+          </div>
+          <span class="float-chip"><span class="ms" aria-hidden="true">monetization_on</span>+60</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live now -->
+    <section class="section section--tight" id="ahora">
+      <div class="wrap">
+        <div class="live-strip__head">
+          <div>
+            <p class="kicker" data-es="Ahora mismo" data-en="Right now">Ahora mismo</p>
+            <h2 class="h2" data-es="Alrededor del mundo" data-en="Around the world">Alrededor del mundo</h2>
+          </div>
+          <a class="link-arrow" href="app.html#explorar">
+            <span data-es="Ver a todos" data-en="See everyone">Ver a todos</span>
+            <span class="ms" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="live-row" role="list">
+          <article class="live-card" role="listitem">
+            <img src="assets/img/mariana.jpg" alt="">
+            <div>
+              <div class="live-card__name">Mariana</div>
+              <div class="live-card__meta" data-es="Brasil" data-en="Brazil">Brasil</div>
+            </div>
+            <span class="live-card__time" data-tz="America/Sao_Paulo">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/mateo.jpg" alt="">
+            <div>
+              <div class="live-card__name">Mateo</div>
+              <div class="live-card__meta" data-es="Argentina" data-en="Argentina">Argentina</div>
+            </div>
+            <span class="live-card__time" data-tz="America/Argentina/Buenos_Aires">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/kenji.jpg" alt="">
+            <div>
+              <div class="live-card__name">Kenji</div>
+              <div class="live-card__meta" data-es="Japón" data-en="Japan">Japón</div>
+            </div>
+            <span class="live-card__time" data-tz="Asia/Tokyo">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/amara.jpg" alt="">
+            <div>
+              <div class="live-card__name">Amara</div>
+              <div class="live-card__meta" data-es="Nigeria" data-en="Nigeria">Nigeria</div>
+            </div>
+            <span class="live-card__time" data-tz="Africa/Lagos">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/sofia.jpg" alt="">
+            <div>
+              <div class="live-card__name">Sofía</div>
+              <div class="live-card__meta" data-es="México" data-en="Mexico">México</div>
+            </div>
+            <span class="live-card__time" data-tz="America/Mexico_City">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/theo.jpg" alt="">
+            <div>
+              <div class="live-card__name">Théo</div>
+              <div class="live-card__meta" data-es="Francia" data-en="France">Francia</div>
+            </div>
+            <span class="live-card__time" data-tz="Europe/Paris">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/noah.jpg" alt="">
+            <div>
+              <div class="live-card__name">Noah</div>
+              <div class="live-card__meta" data-es="Alemania" data-en="Germany">Alemania</div>
+            </div>
+            <span class="live-card__time" data-tz="Europe/Berlin">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+          <article class="live-card" role="listitem">
+            <img src="assets/img/lucia.jpg" alt="">
+            <div>
+              <div class="live-card__name">Lucía</div>
+              <div class="live-card__meta" data-es="España" data-en="Spain">España</div>
+            </div>
+            <span class="live-card__time" data-tz="Europe/Madrid">--:--<span class="live-card__free" data-es="Libre ahora" data-en="Free now">Libre ahora</span></span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section" id="como-funciona">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="kicker" data-es="Cómo funciona" data-en="How it works">Cómo funciona</p>
+          <h2 class="h2" data-es="Tres pasos para tu primer saludo." data-en="Three steps to your first hello.">Tres pasos para tu primer saludo.</h2>
+          <p class="lede" data-es="Sin descargas, sin contraseñas y sin compartir un idioma." data-en="No downloads, no passwords, and no need to share a language.">Sin descargas, sin contraseñas y sin compartir un idioma.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <span class="step__num">1</span>
+            <h3 data-es="Entra sin contraseña" data-en="Log in without a password">Entra sin contraseña</h3>
+            <p data-es="Con Google, un código por email o un código por teléfono. Nada que descargar." data-en="With Google, an email code or a phone code. Nothing to download.">Con Google, un código por email o un código por teléfono. Nada que descargar.</p>
+          </article>
+          <article class="step">
+            <span class="step__num">2</span>
+            <h3 data-es="Crea tu tarjeta" data-en="Make your card">Crea tu tarjeta</h3>
+            <p data-es="Una foto, los idiomas que hablas, lo que te gusta hablar y un saludo de voz corto." data-en="A photo, the languages you speak, what you love to talk about, and a short voice hello.">Una foto, los idiomas que hablas, lo que te gusta hablar y un saludo de voz corto.</p>
+          </article>
+          <article class="step">
+            <span class="step__num">3</span>
+            <h3 data-es="Llama, habla y gana" data-en="Call, talk and earn">Llama, habla y gana</h3>
+            <p data-es="Elige a alguien libre ahora. Ves su precio por minuto antes de llamar, y cada minuto suma monedas." data-en="Pick someone who is free now. You see their price per minute before you call, and every minute earns coins.">Elige a alguien libre ahora. Ves su precio por minuto antes de llamar, y cada minuto suma monedas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Translation -->
+    <section class="section section--alt" id="traduccion">
+      <div class="wrap split">
+        <div class="split__media">
+          <div class="chat-card">
+            <div class="chat-bubble">
+              <span class="chat-bubble__who">Valentina · <span data-es="Español" data-en="Spanish">Español</span></span>
+              <p class="chat-bubble__orig">¿Quieres practicar español conmigo?</p>
+              <p class="chat-bubble__tr" data-es="¿Quieres practicar español conmigo?" data-en="Do you want to practise Spanish with me?">¿Quieres practicar español conmigo?</p>
+              <span class="chat-bubble__tag"><span class="ms" aria-hidden="true">translate</span><span data-es="Traducido del español" data-en="Translated from Spanish">Traducido del español</span></span>
+            </div>
+            <div class="chat-bubble chat-bubble--me">
+              <span class="chat-bubble__who" data-es="Tú" data-en="You">Tú</span>
+              <p class="chat-bubble__orig" data-es="¡Claro! Empecemos con algo fácil." data-en="Sure! Let’s start with something easy.">¡Claro! Empecemos con algo fácil.</p>
+              <span class="chat-bubble__tag"><span class="ms" aria-hidden="true">translate</span><span data-es="Traducido al español" data-en="Translated to Spanish">Traducido al español</span></span>
+            </div>
+            <div class="lang-pills">
+              <span class="pill pill--active" data-es="Español" data-en="Spanish">Español</span>
+              <span class="pill">English</span>
+              <span class="pill">Português</span>
+              <span class="pill">हिन्दी</span>
+              <span class="pill">Indonesia</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="kicker" data-es="Traducción en vivo" data-en="Live translation">Traducción en vivo</p>
+          <h2 class="h2" data-es="Habla el tuyo. Ellos leen el suyo." data-en="Speak yours. They read theirs.">Habla el tuyo. Ellos leen el suyo.</h2>
+          <p class="lede" data-es="La IA traduce cada chat y cada llamada, en los dos sentidos, en 19 idiomas. Nadie necesita compartir un idioma para compartir una risa." data-en="AI translates every chat and every call, both ways, in 19 languages. Nobody needs to share a language to share a laugh.">La IA traduce cada chat y cada llamada, en los dos sentidos, en 19 idiomas. Nadie necesita compartir un idioma para compartir una risa.</p>
+
+          <ul class="feature-list">
+            <li>
+              <span class="ms" aria-hidden="true">check_circle</span>
+              <div>
+                <strong data-es="Traducción en chat y en llamadas" data-en="Translation in chat and calls">Traducción en chat y en llamadas</strong>
+                <span data-es="Cada mensaje llega en el idioma en el que lees." data-en="Every message arrives in the language you read.">Cada mensaje llega en el idioma en el que lees.</span>
+              </div>
+            </li>
+            <li>
+              <span class="ms" aria-hidden="true">check_circle</span>
+              <div>
+                <strong data-es="Subtítulos en vivo" data-en="Live captions">Subtítulos en vivo</strong>
+                <span data-es="Escuchas a la otra persona en tu idioma, con texto mientras habla." data-en="Hear the other person in your language, with captions as they speak.">Escuchas a la otra persona en tu idioma, con texto mientras habla.</span>
+              </div>
+            </li>
+            <li>
+              <span class="ms" aria-hidden="true">check_circle</span>
+              <div>
+                <strong data-es="19 idiomas, un solo toque" data-en="19 languages, one tap">19 idiomas, un solo toque</strong>
+                <span data-es="Cambia el idioma en el que lees sin salir de la conversación." data-en="Change the language you read in without leaving the conversation.">Cambia el idioma en el que lees sin salir de la conversación.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Earn -->
+    <section class="section" id="gana">
+      <div class="wrap split split--reverse">
+        <div class="split__media">
+          <div class="earn-card">
+            <div class="earn-card__top">
+              <div>
+                <div class="earn-card__title" data-es="Recibes llamadas" data-en="Receiving calls">Recibes llamadas</div>
+                <div class="earn-card__sub" data-es="Solo cuando tú quieres" data-en="Only when you want">Solo cuando tú quieres</div>
+              </div>
+              <span class="mini-switch" role="img" aria-label="Activado"></span>
+            </div>
+
+            <div class="earn-rows">
+              <div class="earn-row"><span data-es="Voz" data-en="Voice">Voz</span><span class="mono">20/min</span></div>
+              <div class="earn-row"><span data-es="Video" data-en="Video">Video</span><span class="mono">35/min</span></div>
+            </div>
+
+            <div class="bars" aria-hidden="true">
+              <span style="height:38%"></span><span style="height:62%"></span><span style="height:48%"></span>
+              <span style="height:82%"></span><span style="height:58%"></span><span style="height:94%"></span>
+              <span style="height:70%"></span><span style="height:52%"></span><span style="height:88%"></span>
+              <span style="height:64%"></span><span style="height:44%"></span><span style="height:76%"></span>
+            </div>
+
+            <div class="earn-total">
+              <span data-es="Cada barra = 1 min = 5 monedas" data-en="Each bar = 1 min = 5 coins">Cada barra = 1 min = 5 monedas</span>
+              <span class="mono">+60</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="kicker" data-es="Gana hablando" data-en="Get paid to talk">Gana hablando</p>
+          <h2 class="h2" data-es="Gratis para empezar. Cobra cuando quieras." data-en="Free to start. Get paid when you want.">Gratis para empezar. Cobra cuando quieras.</h2>
+          <p class="lede" data-es="Activa “Recibes llamadas” y cualquiera puede llamarte. Cada minuto que hablas suma monedas al precio que tú fijas, y puedes cambiarlas por USDC." data-en="Turn on “Receiving calls” and anyone can call you. Every minute you talk earns coins at the price you set, and you can sell them for USDC.">Activa “Recibes llamadas” y cualquiera puede llamarte. Cada minuto que hablas suma monedas al precio que tú fijas, y puedes cambiarlas por USDC.</p>
+
+          <ul class="feature-list">
+            <li>
+              <span class="ms" aria-hidden="true">check_circle</span>
+              <div>
+                <strong data-es="Tu precio, tu voz y tu video" data-en="Your price, your voice, your video">Tu precio, tu voz y tu video</strong>
+                <span data-es="Fija una tarifa por minuto distinta para cada modo." data-en="Set a different per-minute rate for each mode.">Fija una tarifa por minuto distinta para cada modo.</span>
+              </div>
+            </li>
+            <li>
+              <span class="ms" aria-hidden="true">check_circle</span>
+              <div>
+                <strong data-es="Disponible cuando tú digas" data-en="Available when you say so">Disponible cuando tú digas</strong>
+                <span data-es="Actívalo y desactívalo en un toque. Nadie te llama si está apagado." data-en="Turn it on and off in one tap. Nobody calls you when it’s off.">Actívalo y desactívalo en un toque. Nadie te llama si está apagado.</span>
+              </div>
+            </li>
+            <li>
+              <span class="ms" aria-hidden="true">check_circle</span>
+              <div>
+                <strong data-es="Monedas que se vuelven USDC" data-en="Coins that become USDC">Monedas que se vuelven USDC</strong>
+                <span data-es="Retira a tu cartera cuando quieras, sin mínimos raros." data-en="Withdraw to your wallet whenever you want, with no odd minimums.">Retira a tu cartera cuando quieras, sin mínimos raros.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="section section--alt" id="precios">
+      <div class="wrap">
+        <div class="section__head section__head--center">
+          <p class="kicker" data-es="Precios" data-en="Pricing">Precios</p>
+          <h2 class="h2" data-es="Gratis o monedas. Tú eliges." data-en="Free or coins. You choose.">Gratis o monedas. Tú eliges.</h2>
+          <p class="lede" data-es="Unirte es gratis. Cada llamada P2P incluye 5 minutos gratis; después pagas 20 monedas por minuto." data-en="Joining is free. Every P2P call includes 5 free minutes; after that you pay 20 coins per minute.">Unirte es gratis. Solo pagas cuando una llamada pasa del primer minuto.</p>
+        </div>
+
+        <div class="pricing">
+          <article class="price-card">
+            <span class="price-card__label" data-es="Gratis, siempre" data-en="Free, always">Gratis, siempre</span>
+            <h3 data-es="Sin gastar nada" data-en="Without spending a thing">Sin gastar nada</h3>
+            <p class="price-card__price" data-es="Para conocer gente y practicar." data-en="To meet people and practise.">Para conocer gente y practicar.</p>
+            <ul>
+              <li><span class="ms" aria-hidden="true">check_circle</span><span data-es="Chats con quien quieras, sin límite" data-en="Chats with anyone, as many as you like">Chats con quien quieras, sin límite</span></li>
+              <li><span class="ms" aria-hidden="true">check_circle</span><span data-es="Llamadas de menos de un minuto gratis" data-en="Calls under a minute cost nothing">Llamadas de menos de un minuto gratis</span></li>
+              <li><span class="ms" aria-hidden="true">check_circle</span><span data-es="Tu tarjeta con foto, idiomas y saludo de voz" data-en="Your card with photo, languages and voice hello">Tu tarjeta con foto, idiomas y saludo de voz</span></li>
+            </ul>
+            <a class="lbtn lbtn--ghost" href="app.html#explorar">
+              <span data-es="Empezar gratis" data-en="Start free">Empezar gratis</span>
+              <span class="ms" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="price-card price-card--featured">
+            <span class="price-card__label" data-es="Monedas, por llamadas" data-en="Coins, for calls">Monedas, por llamadas</span>
+            <h3 data-es="Al precio de cada persona" data-en="At each person’s price">Al precio de cada persona</h3>
+            <p class="price-card__price" data-es="Siempre lo ves antes de llamar." data-en="You always see it before you call.">Siempre lo ves antes de llamar.</p>
+            <ul>
+              <li><span class="ms" aria-hidden="true">check_circle</span><span data-es="Cada llamada cuesta monedas por minuto, al precio del anfitrión" data-en="A call costs coins each minute, at the host’s price">Cada llamada cuesta monedas por minuto, al precio del anfitrión</span></li>
+              <li><span class="ms" aria-hidden="true">check_circle</span><span data-es="Compra monedas con USDC o tarjeta" data-en="Buy coins with USDC or card">Compra monedas con USDC o tarjeta</span></li>
+              <li><span class="ms" aria-hidden="true">check_circle</span><span data-es="Retira tus ganancias en USDC" data-en="Withdraw your earnings in USDC">Retira tus ganancias en USDC</span></li>
+            </ul>
+            <a class="lbtn lbtn--primary" href="app.html#monedero">
+              <span data-es="Ver el monedero" data-en="See the wallet">Ver el monedero</span>
+              <span class="ms" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety -->
+    <section class="section" id="seguridad">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="kicker" data-es="Seguridad" data-en="Safety">Seguridad</p>
+          <h2 class="h2" data-es="Gente real. Conversaciones tranquilas." data-en="Real people. Easy conversations.">Gente real. Conversaciones tranquilas.</h2>
+          <p class="lede" data-es="Parla está pensada para que hablar con alguien nuevo sea fácil, no riesgoso." data-en="Parla is built so talking to someone new feels easy, not risky.">Parla está pensada para que hablar con alguien nuevo sea fácil, no riesgoso.</p>
+        </div>
+
+        <div class="safety-grid">
+          <article class="safety-item">
+            <span class="ms" aria-hidden="true">shield</span>
+            <div>
+              <h3 data-es="Sin datos de contacto" data-en="No contact details">Sin datos de contacto</h3>
+              <p data-es="Teléfonos, enlaces, emails y redes no pasan por el chat." data-en="Phone numbers, links, emails and social IDs never get through.">Teléfonos, enlaces, emails y redes no pasan por el chat.</p>
+            </div>
+          </article>
+          <article class="safety-item">
+            <span class="ms" aria-hidden="true">schedule</span>
+            <div>
+              <h3 data-es="Su hora local, siempre" data-en="Their local time, always">Su hora local, siempre</h3>
+              <p data-es="Mira si es tarde donde están antes de llamar." data-en="See whether it’s late where they are before you call.">Mira si es tarde donde están antes de llamar.</p>
+            </div>
+          </article>
+          <article class="safety-item">
+            <span class="ms" aria-hidden="true">do_not_disturb_on</span>
+            <div>
+              <h3 data-es="Solo te llaman si estás disponible" data-en="Calls only when you’re live">Solo te llaman si estás disponible</h3>
+              <p data-es="Nadie puede llamarte hasta que actives “Recibes llamadas”." data-en="Nobody can call you until you turn “Receiving calls” on.">Nadie puede llamarte hasta que actives “Recibes llamadas”.</p>
+            </div>
+          </article>
+          <article class="safety-item">
+            <span class="ms" aria-hidden="true">flag</span>
+            <div>
+              <h3 data-es="Reporta en dos toques" data-en="Report in a couple of taps">Reporta en dos toques</h3>
+              <p data-es="Los reportes llegan al equipo, que puede pausar o bloquear cuentas." data-en="Reports go straight to the team, who can pause or block accounts.">Los reportes llegan al equipo, que puede pausar o bloquear cuentas.</p>
+            </div>
+          </article>
+          <article class="safety-item">
+            <span class="ms" aria-hidden="true">visibility_off</span>
+            <div>
+              <h3 data-es="Tus datos son tuyos" data-en="Your details stay yours">Tus datos son tuyos</h3>
+              <p data-es="Los demás nunca ven tu email, tu teléfono ni tu cartera." data-en="Other members never see your email, phone number or wallet.">Los demás nunca ven tu email, tu teléfono ni tu cartera.</p>
+            </div>
+          </article>
+          <article class="safety-item">
+            <span class="ms" aria-hidden="true">notifications_off</span>
+            <div>
+              <h3 data-es="Silencia cualquier chat" data-en="Mute any chat">Silencia cualquier chat</h3>
+              <p data-es="Durante 8 horas, una semana o para siempre. Sin notificaciones mientras tanto." data-en="For 8 hours, a week, or for good. No notifications from it meanwhile.">Durante 8 horas, una semana o para siempre. Sin notificaciones mientras tanto.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Countries & languages -->
+    <section class="section section--alt" id="paises">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="kicker" data-es="Dónde está" data-en="Where it is">Dónde está</p>
+          <h2 class="h2" data-es="10 países. 19 idiomas." data-en="10 countries. 19 languages.">10 países. 19 idiomas.</h2>
+          <p class="lede" data-es="Personas reales, en su hora local, hablando su idioma." data-en="Real people, in their local time, speaking their language.">Personas reales, en su hora local, hablando su idioma.</p>
+        </div>
+
+        <div class="country-grid">
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="India" data-en="India">India</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Indonesia" data-en="Indonesia">Indonesia</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Brasil" data-en="Brazil">Brasil</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Argentina" data-en="Argentina">Argentina</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Venezuela" data-en="Venezuela">Venezuela</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Bolivia" data-en="Bolivia">Bolivia</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Nigeria" data-en="Nigeria">Nigeria</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Colombia" data-en="Colombia">Colombia</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Ecuador" data-en="Ecuador">Ecuador</span></span>
+          <span class="country"><span class="ms" aria-hidden="true">public</span><span data-es="Perú" data-en="Peru">Perú</span></span>
+        </div>
+
+        <div class="lang-cloud" aria-label="Idiomas">
+          <span class="pill">English</span>
+          <span class="pill">हिन्दी</span>
+          <span class="pill">বাংলা</span>
+          <span class="pill">తెలుగు</span>
+          <span class="pill">मराठी</span>
+          <span class="pill">தமிழ்</span>
+          <span class="pill">اردو</span>
+          <span class="pill">ગુજરાતી</span>
+          <span class="pill">ಕನ್ನಡ</span>
+          <span class="pill">മലയാളം</span>
+          <span class="pill">ਪੰਜਾਬੀ</span>
+          <span class="pill">नेपाली</span>
+          <span class="pill">سنڌي</span>
+          <span class="pill">Indonesia</span>
+          <span class="pill">Jawa</span>
+          <span class="pill">Basa Sunda</span>
+          <span class="pill">Português</span>
+          <span class="pill">Español</span>
+          <span class="pill">Hausa</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="kicker" data-es="Preguntas" data-en="FAQ">Preguntas</p>
+          <h2 class="h2" data-es="Las dudas de siempre." data-en="The usual questions.">Las dudas de siempre.</h2>
+        </div>
+
+        <div class="faq">
+          <details open>
+            <summary>
+              <span data-es="¿Parla es gratis?" data-en="Is Parla free?">¿Parla es gratis?</span>
               <span class="ms" aria-hidden="true">add</span>
-            </button>
-          </div>
-        </div>
-        <div class="stepper-row">
-          <div class="stepper-row__text">
-            <span class="label-lg">Videollamada</span>
-            <span class="label-sm muted">Incluye traducción IA</span>
-          </div>
-          <div class="stepper">
-            <button class="stepper__btn" type="button" data-step="video" data-delta="-5" aria-label="Bajar tarifa de video">
-              <span class="ms" aria-hidden="true">remove</span>
-            </button>
-            <span class="mono stepper__value" id="videoRateValue">35</span>
-            <button class="stepper__btn" type="button" data-step="video" data-delta="5" aria-label="Subir tarifa de video">
+            </summary>
+            <p data-es="Unirte es gratis. Los chats son siempre gratis y cada llamada P2P empieza con 5 minutos gratis. Después cuesta 20 monedas por minuto, sin límite de duración. Si invitas a alguien, los dos ganan 60 monedas." data-en="Joining is free. Chats are always free and every P2P call starts with 5 free minutes. After that it costs 20 coins per minute, with no time limit. Invite a friend and you both get 60 coins.">Unirte es gratis. Los chats son siempre gratis y las llamadas de menos de un minuto no cuestan nada. Las llamadas más largas cuestan monedas por minuto, al precio que fija la persona a la que llamas, y lo ves antes de llamar.</p>
+          </details>
+          <details>
+            <summary>
+              <span data-es="¿Cómo funciona la traducción?" data-en="How does the translation work?">¿Cómo funciona la traducción?</span>
               <span class="ms" aria-hidden="true">add</span>
-            </button>
-          </div>
+            </summary>
+            <p data-es="La IA traduce cada mensaje al idioma en el que lees, y puedes tocar para ver lo que escribió la otra persona. En llamadas, la traducción en vivo te deja escucharla en tu idioma, con subtítulos mientras habla." data-en="AI translates each message into the language you read in, and you can tap to see what they actually wrote. On calls, live translation lets you hear them in your language, with captions as they speak.">La IA traduce cada mensaje al idioma en el que lees, y puedes tocar para ver lo que escribió la otra persona. En llamadas, la traducción en vivo te deja escucharla en tu idioma, con subtítulos mientras habla.</p>
+          </details>
+          <details>
+            <summary>
+              <span data-es="¿Cómo gano dinero hablando?" data-en="How do I get paid to talk?">¿Cómo gano dinero hablando?</span>
+              <span class="ms" aria-hidden="true">add</span>
+            </summary>
+            <p data-es="Activa “Recibes llamadas” y fija tu precio. Cada minuto que alguien habla contigo suma monedas, y puedes cambiarlas por USDC en tu cartera." data-en="Turn on “Receiving calls” and set your price. Every minute someone talks to you earns coins, and you can sell them for USDC in your wallet.">Activa “Recibes llamadas” y fija tu precio. Cada minuto que alguien habla contigo suma monedas, y puedes cambiarlas por USDC en tu cartera.</p>
+          </details>
+          <details>
+            <summary>
+              <span data-es="¿Necesito descargar una app?" data-en="Do I need to download an app?">¿Necesito descargar una app?</span>
+              <span class="ms" aria-hidden="true">add</span>
+            </summary>
+            <p data-es="No. Parla funciona en el navegador de cualquier teléfono u ordenador. Puedes añadirla a la pantalla de inicio y se abre como una app." data-en="No. Parla runs in the browser on any phone or computer. Add it to your home screen and it opens just like an app.">No. Parla funciona en el navegador de cualquier teléfono u ordenador. Puedes añadirla a la pantalla de inicio y se abre como una app.</p>
+          </details>
+          <details>
+            <summary>
+              <span data-es="¿Ven mi teléfono o mi email?" data-en="Can other people see my number or email?">¿Ven mi teléfono o mi email?</span>
+              <span class="ms" aria-hidden="true">add</span>
+            </summary>
+            <p data-es="No. Tu email, tu teléfono y tu cartera nunca se muestran a otras personas, y los datos de contacto no se pueden compartir en el chat." data-en="No. Your email, phone number and wallet are never shown to other members, and contact details can’t be shared in chats.">No. Tu email, tu teléfono y tu cartera nunca se muestran a otras personas, y los datos de contacto no se pueden compartir en el chat.</p>
+          </details>
+          <details>
+            <summary>
+              <span data-es="¿Dónde está disponible?" data-en="Where is Parla available?">¿Dónde está disponible?</span>
+              <span class="ms" aria-hidden="true">add</span>
+            </summary>
+            <p data-es="En India, Indonesia, Brasil, Argentina, Venezuela, Bolivia, Nigeria, Colombia, Ecuador y Perú. Cada vez más países." data-en="In India, Indonesia, Brazil, Argentina, Venezuela, Bolivia, Nigeria, Colombia, Ecuador and Peru. More countries are coming.">En India, Indonesia, Brasil, Argentina, Venezuela, Bolivia, Nigeria, Colombia, Ecuador y Perú. Cada vez más países.</p>
+          </details>
+          <details>
+            <summary>
+              <span data-es="¿Es solo para mayores de 18?" data-en="Is it 18+ only?">¿Es solo para mayores de 18?</span>
+              <span class="ms" aria-hidden="true">add</span>
+            </summary>
+            <p data-es="Sí. Parla es una plataforma para personas adultas: conversaciones de voz y video entre mayores de 18." data-en="Yes. Parla is a platform for adults: voice and video conversations between people aged 18 and over.">Sí. Parla es una plataforma para personas adultas: conversaciones de voz y video entre mayores de 18.</p>
+          </details>
         </div>
-        <div class="info-note">
-          <span class="ms" aria-hidden="true">info</span>
-          Tu primer minuto con cada persona es gratis. Después se cobra por segundo.
-        </div>
-        <button class="btn btn--primary btn--block" type="button" data-close-sheet>Guardar tarifas</button>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div class="sheet-root" id="sheetRecharge" hidden>
-    <div class="scrim" data-close-sheet></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rechargeTitle">
-      <div class="sheet__grabber" aria-hidden="true"></div>
-      <header class="sheet__head">
+    <!-- CTA -->
+    <section class="cta-band">
+      <div class="wrap cta-band__inner">
         <div>
-          <h2 class="headline-md" id="rechargeTitle">Recargar monedas</h2>
-          <p class="label-sm muted">Elige un paquete y paga como prefieras.</p>
+          <h2 data-es="Tu primer saludo está a un toque." data-en="Your first hello is one tap away.">Tu primer saludo está a un toque.</h2>
+          <p data-es="Chats que se traducen solos y personas de todo el mundo que están libres ahora." data-en="Chats that translate themselves, and people around the world who are free right now.">Chats que se traducen solos y personas de todo el mundo que están libres ahora.</p>
         </div>
-        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
-          <span class="ms" aria-hidden="true">close</span>
-        </button>
-      </header>
-      <div class="sheet__body">
-        <div class="packs" id="packsSheet" role="group" aria-label="Paquetes de monedas"></div>
-        <div class="pay-methods" id="payMethodsSheet" role="group" aria-label="Método de pago">
-          <button class="pay-method is-selected" type="button" data-pay="USDC" aria-pressed="true">
-            <span class="ms" aria-hidden="true">currency_exchange</span> USDC
-          </button>
-          <button class="pay-method" type="button" data-pay="Tarjeta" aria-pressed="false">
-            <span class="ms" aria-hidden="true">payments</span> Tarjeta
-          </button>
-          <button class="pay-method" type="button" data-pay="SPEI" aria-pressed="false">
-            <span class="ms" aria-hidden="true">account_balance</span> SPEI
-          </button>
-        </div>
-        <div class="summary-line">
-          <span class="label-md muted">Recibes</span>
-          <span class="mono" id="rechargeSummary">300 monedas</span>
-        </div>
-        <button class="btn btn--primary btn--block" type="button" id="confirmRecharge">Pagar $2,85</button>
-        <p class="fine-print">
-          <span class="ms" aria-hidden="true">lock</span>
-          Pago protegido. Las monedas no caducan.
-        </p>
+        <a class="lbtn lbtn--accent" href="app.html#explorar">
+          <span data-es="Empezar gratis" data-en="Start free">Empezar gratis</span>
+          <span class="ms" aria-hidden="true">arrow_forward</span>
+        </a>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <div class="sheet-root" id="sheetWithdraw" hidden>
-    <div class="scrim" data-close-sheet></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
-      <div class="sheet__grabber" aria-hidden="true"></div>
-      <header class="sheet__head">
-        <div>
-          <h2 class="headline-md" id="withdrawTitle">Retirar USDC</h2>
-          <p class="label-sm muted">Convierte tus monedas y recibe en Polygon.</p>
-        </div>
-        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
-          <span class="ms" aria-hidden="true">close</span>
-        </button>
-      </header>
-      <div class="sheet__body">
-        <div class="withdraw-balance">
-          <span class="label-sm muted">Disponible</span>
-          <span class="mono"><span data-balance>140</span> monedas</span>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="site-brand" href="index.html" aria-label="Parla">
+            <span class="site-brand__mark" aria-hidden="true"><span class="ms ms--fill">graphic_eq</span></span>
+            <span class="site-brand__text">
+              <span class="site-brand__name">Parla</span>
+              <span class="site-brand__sub" data-es="Habla con el mundo" data-en="Talk to the world">Habla con el mundo</span>
+            </span>
+          </a>
+          <p data-es="Conversaciones en vivo con traducción IA. Empieza gratis y gana monedas por minuto." data-en="Live conversations with AI translation. Start free and earn coins per minute.">Conversaciones en vivo con traducción IA. Empieza gratis y gana monedas por minuto.</p>
         </div>
 
-        <label class="field-label" for="withdrawAmount">Monedas a retirar</label>
-        <div class="field">
-          <input class="field__input mono" id="withdrawAmount" type="number" inputmode="numeric" min="100" step="10" value="100">
-          <span class="field__suffix">monedas</span>
-        </div>
-        <div class="quick-amounts">
-          <button class="chip chip--sm" type="button" data-amount="100">100</button>
-          <button class="chip chip--sm" type="button" data-amount="500">500</button>
-          <button class="chip chip--sm" type="button" data-amount="max">Todo</button>
+        <div class="footer-col">
+          <h3 data-es="Producto" data-en="Product">Producto</h3>
+          <a href="app.html#explorar" data-es="Explorar anfitriones" data-en="Explore hosts">Explorar anfitriones</a>
+          <a href="app.html#monedero" data-es="Monedero" data-en="Wallet">Monedero</a>
+          <a href="app.html#llamadas" data-es="Historial" data-en="History">Historial</a>
+          <a href="app.html#perfil" data-es="Perfil" data-en="Profile">Perfil</a>
         </div>
 
-        <div class="summary-line">
-          <span class="label-md muted">Recibes</span>
-          <span class="mono" id="withdrawSummary">1,00 USDC</span>
-        </div>
-        <div class="summary-line summary-line--soft">
-          <span class="label-sm muted">Comisión de red</span>
-          <span class="label-sm success">0 USDC · la cubre Parla</span>
-        </div>
-
-        <div class="wallet-dest">
-          <span class="wallet-dest__icon"><span class="ms" aria-hidden="true">account_balance_wallet</span></span>
-          <div class="wallet-dest__text">
-            <span class="label-md">Wallet Polygon</span>
-            <span class="mono label-sm muted">0x7f3a…9c2e</span>
-          </div>
-          <span class="badge badge--success">Conectada</span>
-        </div>
-
-        <p class="field-error" id="withdrawError" role="alert" hidden>El mínimo es 100 monedas.</p>
-        <button class="btn btn--primary btn--block" type="button" id="confirmWithdraw">Retirar · 1,00 USDC</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="sheet-root" id="sheetChat" hidden>
-    <div class="scrim" data-close-sheet></div>
-    <div class="sheet sheet--chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
-      <div class="sheet__grabber" aria-hidden="true"></div>
-      <header class="sheet__head sheet__head--chat">
-        <div class="chat-head">
-          <img class="avatar avatar--sm" id="chatAvatar" src="assets/img/mariana.jpg" alt="">
-          <div>
-            <h2 class="title-md" id="chatTitle">Mariana Costa</h2>
-            <span class="label-sm success">En línea · Chat gratis</span>
-          </div>
-        </div>
-        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar chat">
-          <span class="ms" aria-hidden="true">close</span>
-        </button>
-      </header>
-      <div class="chat-translate">
-        <span class="ms" aria-hidden="true">translate</span>
-        Traducción IA activa · gratis
-      </div>
-      <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-      <div class="chat-quick" id="chatQuick"></div>
-      <form class="chat-form" id="chatForm">
-        <label class="sr-only" for="chatInput">Escribe un mensaje</label>
-        <input class="chat-input" id="chatInput" type="text" placeholder="Escribe un mensaje…" autocomplete="off">
-        <button class="chat-send" type="submit" aria-label="Enviar mensaje">
-          <span class="ms" aria-hidden="true">send</span>
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <div class="sheet-root" id="sheetSummary" hidden>
-    <div class="scrim" data-close-sheet></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
-      <div class="sheet__grabber" aria-hidden="true"></div>
-      <div class="sheet__body sheet__body--center">
-        <div class="summary-icon"><span class="ms" aria-hidden="true">check_circle</span></div>
-        <h2 class="headline-md" id="summaryTitle">Llamada finalizada</h2>
-        <p class="body-md muted" id="summarySub">Con Mariana Costa</p>
-
-        <div class="summary-grid">
-          <div>
-            <span class="label-sm muted">Duración</span>
-            <span class="mono" id="summaryDuration">02:14</span>
-          </div>
-          <div>
-            <span class="label-sm muted">Coste</span>
-            <span class="mono" id="summaryCost">0 monedas</span>
-          </div>
-          <div>
-            <span class="label-sm muted">Saldo</span>
-            <span class="mono" id="summaryBalance">140</span>
-          </div>
-        </div>
-
-        <p class="summary-note" id="summaryNote">Aprovechaste tu primer minuto gratis.</p>
-
-        <div class="summary-actions">
-          <button class="btn btn--secondary" type="button" data-close-sheet>Listo</button>
-          <button class="btn btn--primary" type="button" id="callAgain">Llamar de nuevo</button>
+        <div class="footer-col">
+          <h3 data-es="Más" data-en="More">Más</h3>
+          <a href="#como-funciona" data-es="Cómo funciona" data-en="How it works">Cómo funciona</a>
+          <a href="#seguridad" data-es="Seguridad" data-en="Safety">Seguridad</a>
+          <a href="#faq" data-es="Preguntas" data-en="FAQ">Preguntas</a>
+          <a href="app.html#explorar" data-es="Abrir la app" data-en="Open the app">Abrir la app</a>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="sheet-root" id="sheetProfile" hidden>
-    <div class="scrim" data-close-sheet></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
-      <div class="sheet__grabber" aria-hidden="true"></div>
-      <header class="sheet__head">
-        <div>
-          <h2 class="headline-md" id="editProfileTitle">Editar perfil</h2>
-          <p class="label-sm muted">Así te ven las personas antes de llamarte.</p>
-        </div>
-        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
-          <span class="ms" aria-hidden="true">close</span>
-        </button>
-      </header>
-      <div class="sheet__body">
-        <label class="field-label" for="editName">Nombre</label>
-        <div class="field"><input class="field__input" id="editName" type="text" value="Elena Vargas" maxlength="40"></div>
-
-        <label class="field-label" for="editCity">Ciudad</label>
-        <div class="field"><input class="field__input" id="editCity" type="text" value="Ciudad de México" maxlength="40"></div>
-
-        <label class="field-label" for="editBio">Tu saludo</label>
-        <div class="field field--textarea">
-          <textarea class="field__input" id="editBio" rows="3" maxlength="140">Practico idiomas todas las tardes. Te ayudo con español y con charlas tranquilas.</textarea>
-        </div>
-        <p class="fine-print fine-print--left"><span id="bioCount">92</span>/140 caracteres</p>
-
-        <button class="btn btn--primary btn--block" type="button" id="saveProfile">Guardar cambios</button>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Parla · parla.love</span>
+        <span data-es="Hecho para hablar, no para scrollear." data-en="Built for talking, not scrolling.">Hecho para hablar, no para scrollear.</span>
       </div>
     </div>
-  </div>
+  </footer>
 
-  <div class="mini-call" id="miniCall" hidden>
-    <button class="mini-call__main" type="button" id="miniReturn" aria-label="Volver a la llamada">
-      <img id="miniPhoto" src="assets/img/mariana.jpg" alt="">
-      <span class="mini-call__name" id="miniName">Mariana Costa</span>
-      <span class="mono" id="miniTimer">00:00</span>
-    </button>
-    <button class="mini-call__end" type="button" id="miniEnd" aria-label="Finalizar llamada">
-      <span class="ms" aria-hidden="true">call_end</span>
-    </button>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script src="assets/js/app.js"></script>
+  <script src="assets/js/landing.js"></script>
 </body>
 </html>

@@ -235,6 +235,7 @@
     selectedPack: 300,
     payMethod: 'USDC',
     email: '',
+    adminFee: 0,
     profile: {
       name: 'Elena Vargas',
       handle: '@elena.v',
@@ -304,6 +305,9 @@
     'Cómo funciona': 'How it works',
     'Ayuda': 'Help',
     'Cuenta': 'Account',
+    'Administración': 'Administration',
+    'Ganancias de la plataforma': 'Platform earnings',
+    'Ganancias y movimientos de la plataforma.': 'Platform earnings and movements.',
     'Correo de la cuenta': 'Account email',
     'Sin correo': 'No email',
     'Correo electrónico': 'Email address',
@@ -526,6 +530,8 @@
     refBanner: $('#referralBanner'),
     manualBody: $('#manualBody'),
     profileEmail: $('#profileEmail'),
+    adminRow: $('#adminRow'),
+    adminBody: $('#adminBody'),
     emailInput: $('#emailInput'),
     emailError: $('#emailError'),
     hostStatus: $('#hostStatus'),
@@ -937,6 +943,7 @@
     els.profileHandle.textContent = `${state.profile.handle} · ${state.profile.city}`;
     els.profileCalls.textContent = fmtInt(state.profile.calls);
     if (els.profileEmail) els.profileEmail.textContent = state.email || t('Sin correo');
+    if (els.adminRow) els.adminRow.hidden = !isAdmin();
   };
 
   const renderPrefs = () => {
@@ -1137,6 +1144,102 @@
       <p class="manual-foot label-sm muted">${copy.foot}</p>`;
   };
 
+  const ADMIN_EMAIL = 'eliecerdepablos@gmail.com';
+
+  const isAdmin = () => String(state.email || '').trim().toLowerCase() === ADMIN_EMAIL;
+
+  const renderAdmin = () => {
+    if (!els.adminBody) return;
+    const en = state.lang === 'en';
+    if (!isAdmin()) {
+      els.adminBody.innerHTML = `
+        <div class="manual-card">
+          <div class="manual-card__head">
+            <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">lock</span></span>
+            <h2 class="title-md">${en ? 'Restricted access' : 'Acceso restringido'}</h2>
+          </div>
+          <p class="body-md muted">${en
+            ? `This panel belongs to the administration account. Enter <strong>${ADMIN_EMAIL}</strong> in Profile → Account email.`
+            : `Este panel es de la cuenta administrativa. Escribe <strong>${ADMIN_EMAIL}</strong> en Perfil → Correo de la cuenta.`}</p>
+          <button class="btn btn--primary btn--block" type="button" data-go="perfil">${en ? 'Go to profile' : 'Ir al perfil'}</button>
+        </div>`;
+      return;
+    }
+
+    const sum = (kind) => state.tx.filter((t) => t.kind === kind).reduce((acc, t) => acc + t.amount, 0);
+    const recharged = sum('recharge');
+    const withdrawn = -sum('withdraw');
+    const hostPaid = sum('earning');
+    const callVolume = -sum('call');
+    const usdc = (coins) => `${fmtDec(coins / 100)} USDC`;
+    const margin = recharged - withdrawn - hostPaid;
+    const fee = Number(state.adminFee) || 0;
+    const projected = Math.round((callVolume * fee) / 100);
+    const fees = [0, 5, 10, 20];
+
+    const movements = state.tx.slice(0, 6).map((t) => `
+      <div class="manual-row">
+        <span class="label-md">${t.title}</span>
+        <span class="mono tabular-nums ${t.amount < 0 ? '' : 'success'}">${t.amount > 0 ? '+' : ''}${fmtInt(t.amount)}</span>
+      </div>`).join('');
+
+    els.adminBody.innerHTML = `
+      <div class="manual-hero">
+        <p class="body-md muted">${en
+          ? `Administration session: <strong>${ADMIN_EMAIL}</strong>.`
+          : `Sesión de administración: <strong>${ADMIN_EMAIL}</strong>.`}</p>
+        <div class="manual-facts">
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(callVolume)}</span><span class="label-sm muted">${en ? 'call volume' : 'volumen de llamadas'}</span></div>
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(hostPaid)}</span><span class="label-sm muted">${en ? 'paid to hosts' : 'pagado a anfitriones'}</span></div>
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(recharged)}</span><span class="label-sm muted">${en ? 'recharged' : 'recargado'}</span></div>
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(withdrawn)}</span><span class="label-sm muted">${en ? 'withdrawn' : 'retirado'}</span></div>
+        </div>
+      </div>
+
+      <div class="manual-card">
+        <div class="manual-card__head">
+          <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">payments</span></span>
+          <h2 class="title-md">${en ? 'Platform result' : 'Resultado de la plataforma'}</h2>
+        </div>
+        <div class="manual-rows">
+          <div class="manual-row"><span class="label-md muted">${en ? 'Coins recharged' : 'Monedas recargadas'}</span><span class="mono tabular-nums">${fmtInt(recharged)}</span></div>
+          <div class="manual-row"><span class="label-md muted">${en ? 'Coins withdrawn' : 'Monedas retiradas'}</span><span class="mono tabular-nums">${fmtInt(withdrawn)}</span></div>
+          <div class="manual-row"><span class="label-md muted">${en ? 'Coins paid to hosts' : 'Monedas pagadas a anfitriones'}</span><span class="mono tabular-nums">${fmtInt(hostPaid)}</span></div>
+          <div class="manual-row"><span class="label-lg">${en ? 'Margin' : 'Margen'}</span><span class="mono tabular-nums">${usdc(margin)}</span></div>
+        </div>
+        <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
+          ? 'With 1 coin = 0.01 USDC and no commission, every coin paid to a host leaves the platform, so the margin stays at zero. The commission below is a projection only.'
+          : 'Con 1 moneda = 0,01 USDC y sin comisión, cada moneda que gana un anfitrión sale de la plataforma, así que el margen queda en cero. La comisión de abajo es solo una proyección.'}</span></p>
+      </div>
+
+      <div class="manual-card">
+        <div class="manual-card__head">
+          <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">currency_exchange</span></span>
+          <h2 class="title-md">${en ? 'Commission' : 'Comisión'}</h2>
+        </div>
+        <div class="quick-amounts">
+          ${fees.map((f) => `<button type="button" class="chip ${f === fee ? 'is-selected' : ''}" data-fee="${f}" aria-pressed="${f === fee}">${f}%</button>`).join('')}
+        </div>
+        <div class="manual-rows">
+          <div class="manual-row"><span class="label-md muted">${en ? 'Commission on calls' : 'Comisión sobre llamadas'}</span><span class="mono tabular-nums">${fmtInt(projected)}</span></div>
+          <div class="manual-row"><span class="label-lg">${en ? 'Projected earnings' : 'Ganancia proyectada'}</span><span class="mono tabular-nums">${usdc(projected)}</span></div>
+        </div>
+      </div>
+
+      <div class="manual-card">
+        <div class="manual-card__head">
+          <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">schedule</span></span>
+          <h2 class="title-md">${en ? 'Recent movements' : 'Movimientos recientes'}</h2>
+        </div>
+        <div class="manual-rows">${movements}</div>
+      </div>
+
+      <p class="manual-note"><span class="ms" aria-hidden="true">shield</span><span>${en
+        ? 'Prototype: this panel reads what is stored in this browser. It is not real protection; anyone who sets this email sees it. Real control needs a server with roles.'
+        : 'Prototipo: este panel lee lo que hay guardado en este navegador. No es protección real; cualquiera que ponga este correo lo ve. El control de verdad necesita un servidor con roles.'}</span></p>
+    `;
+  };
+
   const renderAll = () => {
     renderBalance();
     renderBanners();
@@ -1153,6 +1256,7 @@
     renderTheme();
     renderLang();
     renderManual();
+    renderAdmin();
   };
 
   /* ========================================================================
@@ -1171,18 +1275,19 @@
      Navigation
      ======================================================================== */
 
-  const VIEWS = ['explorar', 'llamadas', 'monedero', 'perfil', 'manual'];
+  const VIEWS = ['explorar', 'llamadas', 'monedero', 'perfil', 'manual', 'admin'];
 
   const setView = (view, { updateHash = true } = {}) => {
     if (!VIEWS.includes(view)) view = 'explorar';
     $$('.view').forEach((section) => section.classList.toggle('is-active', section.dataset.view === view));
-    const navView = view === 'manual' ? 'perfil' : view;
+    const navView = view === 'manual' || view === 'admin' ? 'perfil' : view;
     $$('.nav-item').forEach((btn) => {
       const active = btn.dataset.nav === navView;
       btn.classList.toggle('is-active', active);
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
+    if (view === 'admin') renderAdmin();
     if (updateHash && window.location.hash !== `#${view}`) {
       history.replaceState(null, '', `#${view}`);
     }
@@ -1812,6 +1917,14 @@
     toast('Perfil actualizado', 'Profile updated');
   });
 
+  els.adminBody.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-fee]');
+    if (!btn) return;
+    state.adminFee = Number(btn.dataset.fee) || 0;
+    save();
+    renderAdmin();
+  });
+
   $('#saveEmail').addEventListener('click', () => {
     const value = els.emailInput.value.trim();
     const valid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value);
@@ -1823,6 +1936,7 @@
     state.email = value;
     save();
     renderProfile();
+    renderAdmin();
     closeAllSheets();
     toast('Correo guardado en este dispositivo', 'Email saved on this device');
   });

@@ -6,6 +6,10 @@ Static, no-build PWA: `index.html` (landing), `app.html` (app shell), `assets/js
 
 `app.html#manual` renders a bilingual manual from `manualCopy()` / `renderManual()` in `assets/js/app.js` (container `#manualBody` is `data-no-i18n`, so copy is rebuilt on language change). Entry points: Perfil → Ayuda → "Manual de uso" (`data-go="manual"`), and the landing footer link `app.html#manual`. `manual` is in `VIEWS` and keeps Perfil highlighted in the bottom nav. Only use icon names that exist in the local `assets/fonts/icons.woff2` subset (no `rocket_launch`, `toll`, `event`, `quiz`, `menu_book`, `expand_more`).
 
+## Administración
+
+`ADMIN_EMAIL = 'eliecerdepablos@gmail.com'` en `assets/js/app.js`. Perfil → Cuenta muestra la fila Administración solo si `state.email` coincide; `#admin` muestra un aviso de acceso restringido en caso contrario. El panel (`renderAdmin`) calcula volumen de llamadas, pagado a anfitriones, recargado, retirado y margen desde `state.tx`, y una comisión 0/5/10/20 % que es solo proyección (`state.adminFee`). Sin backend no hay protección real: cualquiera puede escribir ese correo.
+
 ## Cuenta / correo
 
 Perfil → Cuenta guarda `state.email` (solo localStorage, con validación y nota visible de que no es una cuenta real). No hay backend ni login: no existe pantalla de administración. Para autenticación real hace falta Supabase/Firebase y la anon key pública en el cliente.

@@ -384,6 +384,14 @@
             </span>
             <span class="ms row__chevron" aria-hidden="true">chevron_right</span>
           </button>
+          <button class="row row--btn" type="button" data-go="admin" id="adminRow" hidden>
+            <span class="row__icon"><span class="ms" aria-hidden="true">shield</span></span>
+            <span class="row__text">
+              <span class="label-lg">Administración</span>
+              <span class="label-sm muted">Ganancias de la plataforma</span>
+            </span>
+            <span class="ms row__chevron" aria-hidden="true">chevron_right</span>
+          </button>
         </div>
 
         <div class="section-head"><h2 class="title-md">Ayuda</h2></div>
@@ -424,6 +432,19 @@
           </div>
         </div>
         <div class="manual" id="manualBody" data-no-i18n></div>
+      </section>
+
+      <section class="view" id="view-admin" data-view="admin" aria-labelledby="adminTitle">
+        <div class="manual-head">
+          <button class="icon-btn" type="button" data-go="perfil" aria-label="Volver al perfil">
+            <span class="ms" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="page-head">
+            <h1 class="headline-lg" id="adminTitle">Administración</h1>
+            <p class="label-md muted">Ganancias y movimientos de la plataforma.</p>
+          </div>
+        </div>
+        <div class="manual" id="adminBody" data-no-i18n></div>
       </section>
     </main>
 

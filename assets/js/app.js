@@ -1061,6 +1061,30 @@
           ],
       },
       {
+        icon: 'call',
+        title: en ? 'How to connect a P2P room' : 'Cómo conectar una sala P2P',
+        steps: en
+          ? [
+            'In Explore, find the P2P calls card. Whoever waits taps Create room; the other person taps Join.',
+            'Tap Create room and wait. A 6-character code appears with the Copy and Share buttons.',
+            'The other person types that code under Join and taps Enter room.',
+            'The call starts on its own when they come in. Allow camera and microphone if the browser asks.',
+            'Inside the call you have Mute, Video and End. The bar on top shows the free minutes or what is being charged.',
+            'When someone hangs up the other person goes back to the room and sees "The other person hung up". You can open a new room right away.',
+          ]
+          : [
+            'En Explorar, busca la tarjeta Llamadas P2P. Quien espera toca Crear sala; la otra persona toca Unirme.',
+            'Toca Crear sala y esperar. Aparece un código de 6 caracteres con los botones Copiar y Compartir.',
+            'La otra persona escribe ese código en Unirme y toca Entrar a la sala.',
+            'La llamada empieza sola cuando la otra persona entra. Acepta cámara y micrófono si el navegador lo pide.',
+            'Dentro de la llamada tienes Silencio, Video y Finalizar. La barra de arriba muestra los minutos gratis o lo que se está cobrando.',
+            'Si alguien cuelga, la otra persona vuelve a la sala y ve "La otra persona colgó". Puedes abrir otra sala al momento.',
+          ],
+        note: en
+          ? 'Each code connects two people only. Audio and video travel directly between both browsers, end to end encrypted, and Parla never records them. You need an internet connection and camera and microphone permission.'
+          : 'Cada código conecta solo a dos personas. El audio y el video van directos entre los dos navegadores, cifrados de extremo a extremo, y Parla no los graba. Necesitas conexión a internet y permiso de cámara y micrófono.',
+      },
+      {
         icon: 'payments',
         title: en ? 'How you earn coins' : 'Cómo ganas monedas',
         rows: [
@@ -1096,21 +1120,6 @@
           : 'El saldo se actualiza cada segundo mientras hablas. El retiro llega a tu wallet en Polygon; el tiempo depende de la red.',
       },
       {
-        icon: 'lock',
-        title: en ? 'P2P calls' : 'Llamadas P2P',
-        steps: en
-          ? [
-            'Create a room and share the 6-character code.',
-            'The other person taps Join and the call starts on its own.',
-            'Audio and video travel directly between both browsers, encrypted end to end.',
-          ]
-          : [
-            'Crea una sala y comparte el código de 6 caracteres.',
-            'La otra persona toca Unirme y la llamada empieza sola.',
-            'El audio y el video van directos entre los dos navegadores, cifrados de extremo a extremo.',
-          ],
-      },
-      {
         icon: 'translate',
         title: en ? 'AI translation' : 'Traducción IA',
         body: en
@@ -1140,6 +1149,7 @@
         ['How do I withdraw?', 'Wallet → Withdraw USDC. The minimum is 100 coins and Parla covers the fee.'],
         ['Can I change my rates?', 'Yes, in Profile → Your rates with the + and − buttons. The change applies to your next calls.'],
         ['Where do I see what I earned?', 'In Calls (Earned) and in Wallet (Earned this week plus every movement).'],
+        ['My camera does not show up in the room', 'Check the camera and microphone permission for the site in your browser and enter again. If only video fails, the call keeps going with audio.'],
       ]
       : [
         ['¿Cuándo empiezo a cobrar?', 'Cuando termina el tramo gratis de la conexión. Desde ese segundo, cada minuto se suma a tu saldo.'],
@@ -1147,6 +1157,7 @@
         ['¿Cómo retiro mis monedas?', 'Monedero → Retirar USDC. El mínimo es 100 monedas y la comisión la cubre Parla.'],
         ['¿Puedo cambiar mis tarifas?', 'Sí, en Perfil → Tus tarifas con los botones + y −. El cambio aplica a las siguientes llamadas.'],
         ['¿Dónde veo lo que gané?', 'En Llamadas (Ganado) y en Monedero (Ganado esta semana y cada movimiento).'],
+        ['No me aparece mi cámara en la sala', 'Revisa el permiso de cámara y micrófono del sitio en tu navegador y vuelve a entrar. Si solo falla el video, la llamada sigue con audio.'],
       ];
 
     return {

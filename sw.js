@@ -1,4 +1,4 @@
-const VERSION = 'parla-v11';
+const VERSION = 'parla-v12';
 
 const ASSETS = [
   './',
@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: 'no-store' }))
         .then((response) => {
           const copy = response.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy));
@@ -74,13 +74,13 @@ self.addEventListener('fetch', (event) => {
 
   if (isCode) {
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request, { cache: 'no-store' }))
         .then((response) => {
           const copy = response.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match(request, { ignoreSearch: true }))
     );
     return;
   }

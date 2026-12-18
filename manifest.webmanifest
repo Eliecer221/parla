@@ -1,7 +1,7 @@
 {
   "name": "Parla — Habla con el mundo",
   "short_name": "Parla",
-  "description": "Conversaciones en vivo con traducción IA. Empieza gratis y gana monedas por minuto.",
+  "description": "Conversaciones en vivo con traducción IA. 5 minutos gratis en cada llamada P2P y gana monedas por minuto.",
   "start_url": "./app.html#explorar",
   "scope": "./",
   "display": "standalone",

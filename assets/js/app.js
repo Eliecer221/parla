@@ -236,7 +236,7 @@
     payMethod: 'USDC',
     email: '',
     adminFee: 0,
-    wallet: '0xb8AE095350e8B141204b4bD61894be08EFed54fc',
+    wallet: '',
     profile: {
       name: 'Elena Vargas',
       handle: '@elena.v',
@@ -534,6 +534,8 @@
     adminRow: $('#adminRow'),
     adminBody: $('#adminBody'),
     walletShort: $('#walletShort'),
+    walletInput: $('#walletInput'),
+    walletError: $('#walletError'),
     withdrawAddr: $('#withdrawAddr'),
     emailInput: $('#emailInput'),
     emailError: $('#emailError'),
@@ -994,13 +996,13 @@
         title: en ? 'Getting started' : 'Cómo empezar',
         steps: en
           ? [
-            'Complete your profile: name, city and the languages you speak. Add your email in Profile → Account.',
+            'Complete your profile: name, city and the languages you speak. Connect your Polygon address to get paid.',
             'Turn on the Earnings switch in the header so you show up online and receive calls.',
             'Set your voice and video rates in Profile → Your rates.',
             'Share your invite link: you and your friend both get 60 coins.',
           ]
           : [
-            'Completa tu perfil: nombre, ciudad y los idiomas que hablas. Añade tu correo en Perfil → Cuenta.',
+            'Completa tu perfil: nombre, ciudad y los idiomas que hablas. Conecta tu dirección Polygon para cobrar.',
             'Activa el interruptor Cobrar en la cabecera para aparecer en línea y recibir llamadas.',
             'Ajusta tus tarifas de voz y video en Perfil → Tus tarifas.',
             'Comparte tu enlace de invitación: tú y tu amigo reciben 60 monedas.',
@@ -1150,14 +1152,16 @@
   const shortAddr = (addr) => (addr.length > 12 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr);
 
   const renderWallet = () => {
-    const short = shortAddr(state.wallet);
-    if (els.walletShort) els.walletShort.textContent = short;
-    if (els.withdrawAddr) els.withdrawAddr.textContent = short;
+    const en = state.lang === 'en';
+    if (els.walletShort) els.walletShort.textContent = state.wallet ? shortAddr(state.wallet) : (en ? 'Connect address' : 'Conectar dirección');
+    if (els.withdrawAddr) els.withdrawAddr.textContent = state.wallet ? shortAddr(state.wallet) : (en ? 'No address' : 'Sin dirección');
   };
 
   const ADMIN_EMAIL = 'eliecerdepablos@gmail.com';
+  const ADMIN_WALLET = '0xb8ae095350e8b141204b4bd61894be08efed54fc';
 
-  const isAdmin = () => String(state.email || '').trim().toLowerCase() === ADMIN_EMAIL;
+  const isAdmin = () => String(state.email || '').trim().toLowerCase() === ADMIN_EMAIL
+    || String(state.wallet || '').trim().toLowerCase() === ADMIN_WALLET;
 
   const renderAdmin = () => {
     if (!els.adminBody) return;
@@ -1170,8 +1174,8 @@
             <h2 class="title-md">${en ? 'Restricted access' : 'Acceso restringido'}</h2>
           </div>
           <p class="body-md muted">${en
-            ? `This panel belongs to the administration account. Enter <strong>${ADMIN_EMAIL}</strong> in Profile → Account email.`
-            : `Este panel es de la cuenta administrativa. Escribe <strong>${ADMIN_EMAIL}</strong> en Perfil → Correo de la cuenta.`}</p>
+            ? `This panel belongs to the administration account. Connect its Polygon address in Profile → USDC wallet, or enter <strong>${ADMIN_EMAIL}</strong> as the account email.`
+            : `Este panel es de la cuenta administrativa. Conecta su dirección Polygon en Perfil → Wallet USDC, o escribe <strong>${ADMIN_EMAIL}</strong> como correo de la cuenta.`}</p>
           <button class="btn btn--primary btn--block" type="button" data-go="perfil">${en ? 'Go to profile' : 'Ir al perfil'}</button>
         </div>`;
       return;
@@ -1250,18 +1254,18 @@
           <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">account_balance_wallet</span></span>
           <h2 class="title-md">${en ? 'Payout account' : 'Cuenta de cobro'}</h2>
         </div>
-        <button class="wallet-card__address wallet-card__address--wrap" type="button" data-copy-wallet aria-label="${en ? 'Copy payout address' : 'Copiar dirección de cobro'}">
+        ${state.wallet ? `<button class="wallet-card__address wallet-card__address--wrap" type="button" data-copy-wallet aria-label="${en ? 'Copy payout address' : 'Copiar dirección de cobro'}">
           <span class="mono label-sm" style="white-space:normal;word-break:break-all">${state.wallet}</span>
           <span class="ms" aria-hidden="true">content_copy</span>
-        </button>
+        </button>` : `<button class="btn btn--secondary btn--block" type="button" data-open="wallet">${en ? 'Connect Polygon address' : 'Conectar dirección Polygon'}</button>`}
         <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
           ? 'Receiving USDC needs no permission: anyone can send to this address, with or without this app. Sending on its own is not automatic; a transfer must be signed by a wallet that holds the USDC and pays the gas. Never put a private key in a web page.'
           : 'Recibir USDC no pide permiso: cualquiera puede enviar a esta dirección, con o sin esta app. Pero el envío no ocurre solo: lo tiene que firmar una wallet que tenga el USDC y pague el gas. Nunca pongas una clave privada en una página web.'}</span></p>
       </div>
 
       <p class="manual-note"><span class="ms" aria-hidden="true">shield</span><span>${en
-        ? 'Prototype: this panel reads what is stored in this browser. It is not real protection; anyone who sets this email sees it. Real control needs a server with roles.'
-        : 'Prototipo: este panel lee lo que hay guardado en este navegador. No es protección real; cualquiera que ponga este correo lo ve. El control de verdad necesita un servidor con roles.'}</span></p>
+        ? 'Prototype: this panel reads what is stored in this browser. It is not real protection; anyone who enters this email or this address sees it. Real control needs a server with roles.'
+        : 'Prototipo: este panel lee lo que hay guardado en este navegador. No es protección real; cualquiera que ponga ese correo o esa dirección lo ve. El control de verdad necesita un servidor con roles.'}</span></p>
     `;
   };
 
@@ -1332,6 +1336,7 @@
     summary: 'sheetSummary',
     profile: 'sheetProfile',
     email: 'sheetEmail',
+    wallet: 'sheetWallet',
   };
 
   let lastFocused = null;
@@ -1688,6 +1693,13 @@
   };
 
   const openWithdraw = () => {
+    if (!state.wallet) {
+      els.walletInput.value = '';
+      els.walletError.hidden = true;
+      openSheet('wallet');
+      toast('Conecta tu dirección Polygon para retirar', 'Connect your Polygon address to withdraw');
+      return;
+    }
     els.withdrawAmount.value = Math.min(100, state.balance) || 100;
     els.withdrawError.hidden = true;
     updateWithdrawPreview();
@@ -1819,7 +1831,11 @@
       const name = target.dataset.open;
       if (name === 'withdraw') openWithdraw();
       else if (name === 'recharge') openSheet('recharge');
-      else if (name === 'email') {
+      else if (name === 'wallet') {
+        els.walletInput.value = state.wallet || '';
+        els.walletError.hidden = true;
+        openSheet('wallet');
+      } else if (name === 'email') {
         els.emailInput.value = state.email || '';
         els.emailError.hidden = true;
         openSheet('email');
@@ -1957,6 +1973,24 @@
     renderAdmin();
   });
 
+  $('#saveWallet').addEventListener('click', () => {
+    const value = els.walletInput.value.trim();
+    if (!/^0x[a-fA-F0-9]{40}$/.test(value)) {
+      els.walletError.hidden = false;
+      els.walletInput.focus();
+      return;
+    }
+    state.wallet = value;
+    save();
+    closeAllSheets();
+    renderAll();
+    toast(isAdmin() ? 'Cuenta administrativa verificada' : 'Dirección conectada', isAdmin() ? 'Admin account verified' : 'Address connected');
+  });
+
+  els.walletInput.addEventListener('input', () => {
+    els.walletError.hidden = true;
+  });
+
   $('#saveEmail').addEventListener('click', () => {
     const value = els.emailInput.value.trim();
     const valid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value);
@@ -1982,6 +2016,10 @@
   });
 
   $('#copyAddress').addEventListener('click', async () => {
+    if (!state.wallet) {
+      openSheet('wallet');
+      return;
+    }
     try {
       await navigator.clipboard.writeText(state.wallet);
       toast('Dirección copiada', 'Address copied');

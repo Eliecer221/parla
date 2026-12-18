@@ -12,7 +12,9 @@ Static, no-build PWA: `index.html` (landing), `app.html` (app shell), `assets/js
 
 ## Cuenta de cobro
 
-`state.wallet` (por defecto `0xb8AE095350e8B141204b4bD61894be08EFed54fc`) es la dirección Polygon que muestran Perfil y la hoja de retiro, y el botón de copiar. `renderWallet()` la pinta truncada con `shortAddr()`. El panel de administración muestra la dirección completa con botón de copiar. Los retiros son simulados: no hay firma ni transferencia real.
+`state.wallet` empieza vacío y se llena en la hoja `sheetWallet` (Perfil → Wallet USDC → Conectar dirección), con validación `/^0x[a-fA-F0-9]{40}$/`. `renderWallet()` pinta la forma corta con `shortAddr()` o el texto "Conectar dirección" / "Sin dirección" según idioma. Retirar USDC y copiar abren la hoja si no hay dirección. El panel de administración muestra la dirección completa con botón de copiar.
+
+`isAdmin()` compara `state.email` con `ADMIN_EMAIL` y `state.wallet` con `ADMIN_WALLET` (`0xb8ae095350e8b141204b4bd61894be08efed54fc`), así que entrar con esa dirección Polygon desbloquea el panel, igual que el diseño de acceso sin contraseña. Los retiros siguen siendo simulados: no hay firma ni transferencia real.
 
 ## Cuenta / correo
 

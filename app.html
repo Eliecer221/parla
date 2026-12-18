@@ -62,12 +62,12 @@
 
         <div class="p2p-banner">
           <div class="p2p-banner__top">
-            <span class="p2p-banner__icon" aria-hidden="true"><span class="ms ms--fill">encrypted</span></span>
+            <span class="p2p-banner__icon" aria-hidden="true"><span class="ms ms--fill">lock</span></span>
             <div>
               <h2 class="p2p-banner__title">Llamadas P2P</h2>
               <p class="p2p-banner__sub">Cifradas E2E. Después, 20/min.</p>
             </div>
-            <span class="p2p-banner__tag">5 min gratis</span>
+            <span class="p2p-banner__tag" data-promo-tag>5 min gratis</span>
           </div>
           <div class="p2p-banner__actions">
             <button class="btn btn--primary btn--sm" type="button" data-p2p-open="create">Crear sala</button>
@@ -714,8 +714,9 @@
     <div class="p2p__lobby" id="p2pLobby">
       <div class="p2p__hero">
         <span class="p2p__hero-icon" aria-hidden="true"><span class="ms ms--fill">graphic_eq</span></span>
-        <h2>Llamadas P2P con 5 min gratis</h2>
-        <p>Habla 5 minutos gratis en cada conexión, sin límite de duración. El audio y el video van directos entre los dos navegadores, cifrados E2E.</p>
+        <h2 data-promo-title>Llamadas P2P con 5 min gratis</h2>
+        <p data-promo-desc>Habla 5 minutos gratis en cada conexión, sin límite de duración. El audio y el video van directos entre los dos navegadores, cifrados E2E.</p>
+        <p class="p2p__promo" data-promo-event hidden></p>
       </div>
 
       <div class="p2p__card">
@@ -741,7 +742,7 @@
               </button>
             </div>
           </div>
-          <p class="p2p__hint">Comparte el código. La llamada empieza sola y los primeros 5 minutos son gratis.</p>
+          <p class="p2p__hint" data-promo-create-hint>Comparte el código. La llamada empieza sola y los primeros 5 minutos son gratis.</p>
         </div>
 
         <div class="p2p__pane" data-p2p-pane="join" hidden>
@@ -754,7 +755,7 @@
             <span>Entrar a la sala</span>
           </button>
           <p class="p2p__balance" id="p2pBalance" hidden></p>
-          <p class="p2p__hint">Pídele el código a quien creó la sala. Tienes 5 minutos gratis.</p>
+          <p class="p2p__hint" data-promo-join-hint>Pídele el código a quien creó la sala. Tienes 5 minutos gratis.</p>
         </div>
 
         <p class="p2p__error" id="p2pError" role="alert" hidden></p>
@@ -764,7 +765,7 @@
 
       <p class="p2p__note">
         <span class="ms" aria-hidden="true">lock</span>
-        <span>Cifrado E2E: Parla no escucha ni graba. 5 min gratis por conexión; después, 20/min.</span>
+        <span data-promo-note>Cifrado E2E: Parla no escucha ni graba. 5 min gratis por conexión; después, 20/min.</span>
       </p>
     </div>
 
@@ -812,6 +813,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
+<script src="assets/js/promos.js"></script>
 <script src="assets/js/vendor/peerjs.min.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/p2p.js"></script>

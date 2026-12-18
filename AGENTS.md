@@ -16,6 +16,18 @@ Open `app.html?p2ptest=1#p2p` in two tabs/windows: canvas-generated media instea
 - All assets are local (fonts, icons, avatars, peerjs). No CDN at runtime.
 - Billing: 5 free minutes per P2P connection, then 20 coins/min. Coins are 0.01 USDC.
 
+## Holiday free-time promos
+
+`assets/js/promos.js` owns the P2P free window. Regular days: 5 minutes (`300s`). Holiday days (America/Mexico_City): 30 minutes (`1800s`).
+
+- San Valentín: Feb 14
+- Día de Muertos: Nov 1–2
+- Navidad: Dec 24–25
+- Año Nuevo: Dec 31 and Jan 1
+- Día de Gracias: 4th Thursday of November (computed per year)
+
+It also rewrites the P2P copy (banner tag, lobby title, description, hints, note) and shows the "Hoy · <holiday> · 30 min gratis" pill, in both languages. Call `ParlaPromos.applyCopy(lang)` after language changes (app.js does this in `applyLang`). `?promo=MM-DD` forces a holiday date for QA; `?p2ptest` still forces a 20s window.
+
 ## Deploy
 
 Live: https://eliecer221.github.io/parla/ (repo `Eliecer221/parla`, branch `main`, GitHub Pages legacy build). Push to `main` to publish; URL paths are relative so the `/parla/` subpath works.

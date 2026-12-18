@@ -1,4 +1,4 @@
-const VERSION = 'parla-v2';
+const VERSION = 'parla-v3';
 
 const ASSETS = [
   './',
@@ -8,6 +8,7 @@ const ASSETS = [
   './assets/css/fonts.css',
   './assets/css/app.css',
   './assets/css/landing.css',
+  './assets/js/promos.js',
   './assets/js/app.js',
   './assets/js/landing.js',
   './assets/fonts/FiraCode-600.woff2',

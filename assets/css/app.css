@@ -207,6 +207,9 @@ p, h1, h2, h3, h4 { margin: 0; }
   letter-spacing: normal;
   text-transform: none;
   display: inline-block;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
   white-space: nowrap;
   word-wrap: normal;
   direction: ltr;
@@ -1965,6 +1968,18 @@ body.p2p-open { overflow: hidden; }
   box-shadow: 0 12px 30px rgba(29, 78, 216, 0.35);
 }
 .p2p__hero-icon .ms { font-size: 30px; }
+.p2p__promo {
+  display: inline-block;
+  margin: 10px auto 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--secondary-container);
+  color: #2A0C00;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
 .p2p__hero h2 {
   font-family: var(--font-display);
   font-size: 24px;

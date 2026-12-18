@@ -6,7 +6,7 @@
 
   const PREFIX = 'parla-love-';
   const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const FREE_SECONDS = window.location.search.includes('p2ptest') ? 20 : 300;
+  const freeWindow = () => (window.ParlaPromos ? window.ParlaPromos.freeSeconds() : 300);
   const RATE = 20;
 
   const STRINGS = {
@@ -177,7 +177,7 @@
     lobbyStatus.hidden = true;
     billingEl.hidden = true;
     billingEl.dataset.state = 'free';
-    billingLabel.textContent = `${formatTimer(FREE_SECONDS)} ${t('free')}`;
+    billingLabel.textContent = `${formatTimer(freeWindow())} ${t('free')}`;
     billingRate.textContent = `${RATE}/min ${t('after')}`;
     billingBar.style.width = '100%';
     billedMinutes = 0;
@@ -241,15 +241,16 @@
   };
 
   const updateBilling = () => {
-    if (seconds < FREE_SECONDS) {
-      const left = FREE_SECONDS - seconds;
+    const free = freeWindow();
+    if (seconds < free) {
+      const left = free - seconds;
       billingEl.dataset.state = 'free';
       billingLabel.textContent = `${formatTimer(left)} ${t('free')}`;
       billingRate.textContent = `${RATE}/min ${t('after')}`;
-      billingBar.style.width = `${(left / FREE_SECONDS) * 100}%`;
+      billingBar.style.width = `${(left / free) * 100}%`;
       return;
     }
-    const dueMinutes = Math.floor((seconds - FREE_SECONDS) / 60) + 1;
+    const dueMinutes = Math.floor((seconds - free) / 60) + 1;
     if (billingEl.dataset.state !== 'paid') {
       setStatus(role === 'host' ? t('paidHost') : t('paidGuest'));
     }
@@ -390,6 +391,7 @@
     } catch (err) {
       stage.hidden = true;
       lobby.hidden = false;
+      setStatus('');
       setError(handleMediaError(err));
       return;
     }
@@ -439,6 +441,7 @@
     } catch (err) {
       stage.hidden = true;
       lobby.hidden = false;
+      setStatus('');
       setError(handleMediaError(err));
       return;
     }

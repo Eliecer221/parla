@@ -1404,6 +1404,7 @@
     renderAll();
     els.chatInput.placeholder = t('Escribe un mensaje…');
     translateStatic();
+    if (window.ParlaPromos) window.ParlaPromos.applyCopy(state.lang);
   };
 
   /* ========================================================================

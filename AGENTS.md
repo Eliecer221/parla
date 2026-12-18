@@ -38,4 +38,4 @@ It also rewrites the P2P copy (banner tag, lobby title, description, hints, note
 
 Live: https://eliecer221.github.io/parla/ (repo `Eliecer221/parla`, branch `main`, GitHub Pages legacy build). Push to `main` to publish; URL paths are relative so the `/parla/` subpath works.
 
-`parla-static.zip` contains the publishable files (app, landing, manifest, sw, assets). `parla.love` is registered at Porkbun. For GitHub Pages: A records 185.199.108.153/109.153/110.153/111.153 on `@`, CNAME `www` -> `<user>.github.io`, then set the custom domain in the repo's Pages settings.
+`parla-static.zip` contains the publishable files (app, landing, manifest, sw, assets). `parla.love` is registered at Porkbun and already serves the site: apex `@` -> A 185.199.108.153/109.153/110.153/111.153, `www` -> ALIAS `eliecer221.github.io`, Pages custom domain `parla.love` (CNAME file committed by GitHub) with HTTPS enforced. `eliecer221.github.io/parla` now 301s to `https://parla.love`.

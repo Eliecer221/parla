@@ -16,6 +16,12 @@ Open `app.html?p2ptest=1#p2p` in two tabs/windows: canvas-generated media instea
 - All assets are local (fonts, icons, avatars, peerjs). No CDN at runtime.
 - Billing: 5 free minutes per P2P connection, then 20 coins/min. Coins are 0.01 USDC.
 
+## Explore banners
+
+Referral banner (`#referralBanner`, static markup in `app.html`) and ad slot (`adBanner()` in `app.js`, injected as the 3rd item of the host feed) are both dismissible. Dismissals persist in state as `refBannerClosed` / `adsOff` and are handled through `[data-dismiss-banner]` and `[data-ad-dismiss]`.
+
+Invite buttons carry `.js-invite-code`, `.js-invite-copy` and `.js-invite-share` so `initReferral()` wires the explore banner and the wallet card from one place.
+
 ## Holiday free-time promos
 
 `assets/js/promos.js` owns the P2P free window. Regular days: 5 minutes (`300s`). Holiday days (America/Mexico_City): 30 minutes (`1800s`).

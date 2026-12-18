@@ -464,6 +464,8 @@
     'Sistema': 'System',
     'Wallet USDC': 'USDC wallet',
     'Conectar con MetaMask': 'Connect with MetaMask',
+    'Cerrar sesión': 'Sign out',
+    'Desconecta tu wallet de este dispositivo': 'Disconnects your wallet from this device',
     'o pega tu dirección': 'or paste your address',
     'Conectada': 'Connected',
     'Parla · v1.0 · Solo mayores de 18': 'Parla · v1.0 · 18+ only',
@@ -562,6 +564,11 @@
     adminRow: $('#adminRow'),
     adminBody: $('#adminBody'),
     walletShort: $('#walletShort'),
+    walletStateBadge: $('#walletStateBadge'),
+    withdrawStateBadge: $('#withdrawStateBadge'),
+    closeSessionRow: $('#closeSessionRow'),
+    closeSessionLabel: $('#closeSessionLabel'),
+    closeSessionNote: $('#closeSessionNote'),
     walletInput: $('#walletInput'),
     profileAvatar: $('#profileAvatar'),
     photoInput: $('#photoInput'),
@@ -1154,6 +1161,7 @@
         ['How do I withdraw?', 'Wallet → Withdraw USDC. The minimum is 100 coins and Parla covers the fee.'],
         ['Can I change my rates?', 'Yes, in Profile → Your rates with the + and − buttons. The change applies to your next calls.'],
         ['Where do I see what I earned?', 'In Calls (Earned) and in Wallet (Earned this week plus every movement).'],
+        ['How do I sign out?', 'Profile → Sign out and tap twice to confirm. Your wallet is removed from this device and the access screen comes back; your coins stay in this browser.'],
         ['My camera does not show up in the room', 'Check the camera and microphone permission for the site in your browser and enter again. If only video fails, the call keeps going with audio.'],
       ]
       : [
@@ -1162,6 +1170,7 @@
         ['¿Cómo retiro mis monedas?', 'Monedero → Retirar USDC. El mínimo es 100 monedas y la comisión la cubre Parla.'],
         ['¿Puedo cambiar mis tarifas?', 'Sí, en Perfil → Tus tarifas con los botones + y −. El cambio aplica a las siguientes llamadas.'],
         ['¿Dónde veo lo que gané?', 'En Llamadas (Ganado) y en Monedero (Ganado esta semana y cada movimiento).'],
+        ['¿Cómo cierro sesión?', 'Perfil → Cerrar sesión y toca dos veces para confirmar. Tu wallet se borra de este dispositivo y vuelve la pantalla de acceso; las monedas siguen en este navegador.'],
         ['No me aparece mi cámara en la sala', 'Revisa el permiso de cámara y micrófono del sitio en tu navegador y vuelve a entrar. Si solo falla el video, la llamada sigue con audio.'],
       ];
 
@@ -1223,6 +1232,8 @@
     const en = state.lang === 'en';
     if (els.walletShort) els.walletShort.textContent = state.wallet ? shortAddr(state.wallet) : (en ? 'Connect address' : 'Conectar dirección');
     if (els.withdrawAddr) els.withdrawAddr.textContent = state.wallet ? shortAddr(state.wallet) : (en ? 'No address' : 'Sin dirección');
+    [els.walletStateBadge, els.withdrawStateBadge].forEach((badge) => { if (badge) badge.hidden = !state.wallet; });
+    if (els.closeSessionRow) els.closeSessionRow.hidden = !state.wallet;
   };
 
   const ADMIN_EMAIL = 'eliecerdepablos@gmail.com';
@@ -2206,6 +2217,41 @@
 
   [['accessMetaMask', 'access'], ['sheetMetaMask', 'sheet']].forEach(([key, source]) => {
     if (els[key]) els[key].addEventListener('click', () => connectMetaMask(source));
+  });
+
+  let signOutArmedUntil = 0;
+  let signOutTimer = null;
+  let signOutCopy = null;
+
+  const resetSignOut = () => {
+    signOutArmedUntil = 0;
+    clearTimeout(signOutTimer);
+    if (!signOutCopy) return;
+    els.closeSessionLabel.textContent = signOutCopy.label;
+    els.closeSessionNote.textContent = signOutCopy.note;
+    signOutCopy = null;
+  };
+
+  els.closeSessionRow.addEventListener('click', () => {
+    const en = state.lang === 'en';
+    if (Date.now() > signOutArmedUntil) {
+      signOutCopy = { label: els.closeSessionLabel.textContent, note: els.closeSessionNote.textContent };
+      signOutArmedUntil = Date.now() + 5000;
+      els.closeSessionLabel.textContent = en ? 'Tap again to sign out' : 'Toca de nuevo para cerrar sesión';
+      els.closeSessionNote.textContent = en ? 'Your wallet is removed from this device' : 'Tu wallet se borra de este dispositivo';
+      clearTimeout(signOutTimer);
+      signOutTimer = setTimeout(resetSignOut, 5000);
+      return;
+    }
+    resetSignOut();
+    state.wallet = '';
+    state.entered = false;
+    save();
+    closeAllSheets();
+    renderAll();
+    setView('explorar');
+    openAccess();
+    toast('Sesión cerrada', 'Signed out');
   });
 
   els.accessSkip.addEventListener('click', () => {

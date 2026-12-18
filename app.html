@@ -364,7 +364,7 @@
         <div class="wallet-card">
           <div class="wallet-card__top">
             <span class="wallet-card__net"><span class="ms" aria-hidden="true">shield</span> Polygon</span>
-            <span class="badge badge--success">Conectada</span>
+            <span class="badge badge--success" id="walletStateBadge" hidden>Conectada</span>
           </div>
           <button class="wallet-card__address" type="button" id="copyAddress" aria-label="Copiar dirección de wallet">
             <span class="mono" id="walletShort">0x7f3a…9c2e</span>
@@ -383,6 +383,14 @@
             <span class="row__text">
               <span class="label-lg">Correo de la cuenta</span>
               <span class="label-sm muted" id="profileEmail">Sin correo</span>
+            </span>
+            <span class="ms row__chevron" aria-hidden="true">chevron_right</span>
+          </button>
+          <button class="row row--btn" type="button" id="closeSessionRow" hidden>
+            <span class="row__icon"><span class="ms" aria-hidden="true">lock</span></span>
+            <span class="row__text">
+              <span class="label-lg" id="closeSessionLabel">Cerrar sesión</span>
+              <span class="label-sm muted" id="closeSessionNote">Desconecta tu wallet de este dispositivo</span>
             </span>
             <span class="ms row__chevron" aria-hidden="true">chevron_right</span>
           </button>
@@ -680,7 +688,7 @@
             <span class="label-md">Wallet Polygon</span>
             <span class="mono label-sm muted" id="withdrawAddr">0x7f3a…9c2e</span>
           </div>
-          <span class="badge badge--success">Conectada</span>
+          <span class="badge badge--success" id="withdrawStateBadge" hidden>Conectada</span>
         </div>
 
         <p class="field-error" id="withdrawError" role="alert" hidden>El mínimo es 100 monedas.</p>
@@ -1004,10 +1012,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-<script src="assets/js/promos.js?v=115"></script>
+<script src="assets/js/promos.js?v=116"></script>
 <script src="assets/js/vendor/peerjs.min.js"></script>
-<script src="assets/js/app.js?v=115"></script>
-<script src="assets/js/p2p.js?v=115"></script>
+<script src="assets/js/app.js?v=116"></script>
+<script src="assets/js/p2p.js?v=116"></script>
 <script>
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

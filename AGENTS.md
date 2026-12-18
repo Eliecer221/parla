@@ -18,4 +18,6 @@ Open `app.html?p2ptest=1#p2p` in two tabs/windows: canvas-generated media instea
 
 ## Deploy
 
+Live: https://eliecer221.github.io/parla/ (repo `Eliecer221/parla`, branch `main`, GitHub Pages legacy build). Push to `main` to publish; URL paths are relative so the `/parla/` subpath works.
+
 `parla-static.zip` contains the publishable files (app, landing, manifest, sw, assets). `parla.love` is registered at Porkbun. For GitHub Pages: A records 185.199.108.153/109.153/110.153/111.153 on `@`, CNAME `www` -> `<user>.github.io`, then set the custom domain in the repo's Pages settings.

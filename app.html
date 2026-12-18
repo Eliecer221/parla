@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Parla">
   <link rel="stylesheet" href="assets/css/fonts.css">
-  <link rel="stylesheet" href="assets/css/app.css?v=8">
+  <link rel="stylesheet" href="assets/css/app.css?v=9">
 </head>
 <body>
   <div class="app" id="app">
@@ -945,6 +945,39 @@
       <span class="ms" aria-hidden="true">call_end</span>
     </button>
   </div>
+
+  <section class="access" id="accessScreen" hidden aria-label="Acceso a Parla">
+    <div class="access__inner">
+      <div class="access__hero">
+        <div class="access__mark">
+          <span class="ms ms--fill" aria-hidden="true">graphic_eq</span>
+        </div>
+        <div class="access__intro">
+          <p class="access__brand">Parla</p>
+          <p class="body-md muted">Conversa en 19 idiomas y cobra por minuto en USDC.</p>
+        </div>
+      </div>
+
+      <form class="access__card" id="accessForm" novalidate>
+        <div class="access__head">
+          <h1 class="headline-md">Entra con tu dirección Polygon</h1>
+          <p class="body-md muted">Sin correo ni registro previo. Coloca tu billetera Polygon para cobrar tus ganancias en USDC.</p>
+        </div>
+        <label class="field-label" for="accessWallet">Tu dirección Polygon (USDC)</label>
+        <div class="field">
+          <input class="field__input mono" id="accessWallet" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" maxlength="42">
+        </div>
+        <p class="field-error" id="accessError" role="alert" hidden>La dirección debe tener 42 caracteres y empezar por 0x.</p>
+        <button class="btn btn--primary btn--block" type="submit">Confirmar dirección Polygon</button>
+        <button class="access__skip" type="button" id="accessSkip">Explorar sin conectar</button>
+      </form>
+
+      <div class="info-note">
+        <span class="ms" aria-hidden="true">verified_user</span>
+        <span>Solo para mayores de 18 años · 1 billetera por persona. Disponible en 10 países, incluyendo Venezuela.</span>
+      </div>
+    </div>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

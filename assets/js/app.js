@@ -237,6 +237,7 @@
     email: '',
     adminFee: 0,
     wallet: '',
+    entered: false,
     profile: {
       name: 'Elena Vargas',
       handle: '@elena.v',
@@ -489,6 +490,14 @@
     'Se descontaron': 'We deducted',
     'de tu saldo.': 'from your balance.',
     'Procesando…': 'Processing…',
+    'Conversa en 19 idiomas y cobra por minuto en USDC.': 'Chat in 19 languages and get paid by the minute in USDC.',
+    'Entra con tu dirección Polygon': 'Enter with your Polygon address',
+    'Sin correo ni registro previo. Coloca tu billetera Polygon para cobrar tus ganancias en USDC.': 'No email, no sign-up. Add your Polygon wallet to collect your earnings in USDC.',
+    'Tu dirección Polygon (USDC)': 'Your Polygon address (USDC)',
+    'Confirmar dirección Polygon': 'Confirm Polygon address',
+    'La dirección debe tener 42 caracteres y empezar por 0x.': 'The address must be 42 characters and start with 0x.',
+    'Explorar sin conectar': 'Explore without connecting',
+    'Solo para mayores de 18 años · 1 billetera por persona. Disponible en 10 países, incluyendo Venezuela.': '18+ only · one wallet per person. Available in 10 countries, including Venezuela.',
   };
 
   const t = (key) => (state.lang === 'en' ? (I18N_EN[key] || key) : key);
@@ -535,6 +544,11 @@
     adminBody: $('#adminBody'),
     walletShort: $('#walletShort'),
     walletInput: $('#walletInput'),
+    accessScreen: $('#accessScreen'),
+    accessForm: $('#accessForm'),
+    accessWallet: $('#accessWallet'),
+    accessError: $('#accessError'),
+    accessSkip: $('#accessSkip'),
     walletError: $('#walletError'),
     withdrawAddr: $('#withdrawAddr'),
     emailInput: $('#emailInput'),
@@ -1164,6 +1178,7 @@
     || String(state.wallet || '').trim().toLowerCase() === ADMIN_WALLET;
 
   const renderAdmin = () => {
+    const byEmail = String(state.email || '').trim().toLowerCase() === ADMIN_EMAIL;
     if (!els.adminBody) return;
     const en = state.lang === 'en';
     if (!isAdmin()) {
@@ -1176,7 +1191,8 @@
           <p class="body-md muted">${en
             ? `This panel belongs to the administration account. Connect its Polygon address in Profile → USDC wallet, or enter <strong>${ADMIN_EMAIL}</strong> as the account email.`
             : `Este panel es de la cuenta administrativa. Conecta su dirección Polygon en Perfil → Wallet USDC, o escribe <strong>${ADMIN_EMAIL}</strong> como correo de la cuenta.`}</p>
-          <button class="btn btn--primary btn--block" type="button" data-go="perfil">${en ? 'Go to profile' : 'Ir al perfil'}</button>
+          <button class="btn btn--primary btn--block" type="button" data-open="access">${en ? 'Enter with Polygon address' : 'Entrar con dirección Polygon'}</button>
+          <button class="btn btn--secondary btn--block" type="button" data-go="perfil">${en ? 'Go to profile' : 'Ir al perfil'}</button>
         </div>`;
       return;
     }
@@ -1200,9 +1216,7 @@
 
     els.adminBody.innerHTML = `
       <div class="manual-hero">
-        <p class="body-md muted">${en
-          ? `Administration session: <strong>${ADMIN_EMAIL}</strong>.`
-          : `Sesión de administración: <strong>${ADMIN_EMAIL}</strong>.`}</p>
+        <p class="body-md muted">${en ? 'Administration session' : 'Sesión de administración'}: <strong>${byEmail ? ADMIN_EMAIL : state.wallet}</strong>.</p>
         <div class="manual-facts">
           <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(callVolume)}</span><span class="label-sm muted">${en ? 'call volume' : 'volumen de llamadas'}</span></div>
           <div class="manual-fact"><span class="manual-fact__value mono tabular-nums">${usdc(hostPaid)}</span><span class="label-sm muted">${en ? 'paid to hosts' : 'pagado a anfitriones'}</span></div>
@@ -1357,6 +1371,28 @@
     lockScroll();
     const focusable = root.querySelector('button, [href], input, textarea');
     if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 60);
+  };
+
+  const ADDR_RE = /^0x[a-fA-F0-9]{40}$/;
+
+  const connectWallet = (value) => {
+    state.wallet = value;
+    state.entered = true;
+    save();
+    renderAll();
+    return isAdmin();
+  };
+
+  const openAccess = () => {
+    els.accessWallet.value = state.wallet || '';
+    els.accessError.hidden = true;
+    els.accessScreen.hidden = false;
+    document.body.classList.add('access-open');
+  };
+
+  const closeAccess = () => {
+    els.accessScreen.hidden = true;
+    document.body.classList.remove('access-open');
   };
 
   const closeSheet = (root) => {
@@ -1830,6 +1866,7 @@
     if (target.dataset.open) {
       const name = target.dataset.open;
       if (name === 'withdraw') openWithdraw();
+      else if (name === 'access') openAccess();
       else if (name === 'recharge') openSheet('recharge');
       else if (name === 'wallet') {
         els.walletInput.value = state.wallet || '';
@@ -1975,16 +2012,39 @@
 
   $('#saveWallet').addEventListener('click', () => {
     const value = els.walletInput.value.trim();
-    if (!/^0x[a-fA-F0-9]{40}$/.test(value)) {
+    if (!ADDR_RE.test(value)) {
       els.walletError.hidden = false;
       els.walletInput.focus();
       return;
     }
-    state.wallet = value;
-    save();
+    const admin = connectWallet(value);
     closeAllSheets();
-    renderAll();
-    toast(isAdmin() ? 'Cuenta administrativa verificada' : 'Dirección conectada', isAdmin() ? 'Admin account verified' : 'Address connected');
+    toast(admin ? 'Cuenta administrativa verificada' : 'Dirección conectada', admin ? 'Admin account verified' : 'Address connected');
+  });
+
+  els.accessForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = els.accessWallet.value.trim();
+    if (!ADDR_RE.test(value)) {
+      els.accessError.hidden = false;
+      els.accessWallet.focus();
+      return;
+    }
+    const admin = connectWallet(value);
+    closeAccess();
+    setView(admin ? 'admin' : 'explorar');
+    toast(admin ? 'Cuenta administrativa verificada' : 'Dirección conectada', admin ? 'Admin account verified' : 'Address connected');
+  });
+
+  els.accessWallet.addEventListener('input', () => {
+    els.accessError.hidden = true;
+  });
+
+  els.accessSkip.addEventListener('click', () => {
+    state.entered = true;
+    save();
+    closeAccess();
+    setView('explorar');
   });
 
   els.walletInput.addEventListener('input', () => {
@@ -2174,6 +2234,7 @@
 
   applyTheme();
   applyLang();
+  if (!state.wallet && !state.entered) openAccess();
   initReferral();
   setView(window.location.hash.replace('#', '') || 'explorar', { updateHash: false });
   if (!window.location.hash) history.replaceState(null, '', '#explorar');

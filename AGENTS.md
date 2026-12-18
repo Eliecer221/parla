@@ -10,6 +10,10 @@ Static, no-build PWA: `index.html` (landing), `app.html` (app shell), `assets/js
 
 `ADMIN_EMAIL = 'eliecerdepablos@gmail.com'` en `assets/js/app.js`. Perfil → Cuenta muestra la fila Administración solo si `state.email` coincide; `#admin` muestra un aviso de acceso restringido en caso contrario. El panel (`renderAdmin`) calcula volumen de llamadas, pagado a anfitriones, recargado, retirado y margen desde `state.tx`, y una comisión 0/5/10/20 % que es solo proyección (`state.adminFee`). Sin backend no hay protección real: cualquiera puede escribir ese correo.
 
+## Pantalla de acceso (primera vez)
+
+`#accessScreen` es una capa fija dentro de `app.html` (no hay página aparte) que se muestra al abrir la app si no hay `state.wallet` y `state.entered` es falso. Pide la dirección Polygon, valida con `ADDR_RE` y al confirmar guarda la dirección, marca `entered` y entra: al panel `#admin` si es la billetera administradora, si no a `#explorar`. "Explorar sin conectar" cierra la capa y deja `entered` en true para no volver a mostrarla. El panel restringido también ofrece `data-open="access"` para reabrirla.
+
 ## Cuenta de cobro
 
 `state.wallet` empieza vacío y se llena en la hoja `sheetWallet` (Perfil → Wallet USDC → Conectar dirección), con validación `/^0x[a-fA-F0-9]{40}$/`. `renderWallet()` pinta la forma corta con `shortAddr()` o el texto "Conectar dirección" / "Sin dirección" según idioma. Retirar USDC y copiar abren la hoja si no hay dirección. El panel de administración muestra la dirección completa con botón de copiar.

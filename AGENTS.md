@@ -60,4 +60,6 @@ It also rewrites the P2P copy (banner tag, lobby title, description, hints, note
 
 Live: https://eliecer221.github.io/parla/ (repo `Eliecer221/parla`, branch `main`, GitHub Pages legacy build). Push to `main` to publish; URL paths are relative so the `/parla/` subpath works.
 
+Pushing from this workspace needs the repo token: the default git credential helper for github.com maps to another account and gets a 403. Use `$Githubeliecer` (it contains the `github_pat_…` token for `Eliecer221`) and override the URL-scoped helper, then push `master:main` because the local branch is `master` and the default remote branch is `main`.
+
 `parla-static.zip` contains the publishable files (app, landing, manifest, sw, assets). `parla.love` is registered at Porkbun and already serves the site: apex `@` -> A 185.199.108.153/109.153/110.153/111.153, `www` -> ALIAS `eliecer221.github.io`, Pages custom domain `parla.love` (CNAME file committed by GitHub) with HTTPS enforced. `eliecer221.github.io/parla` now 301s to `https://parla.love`.

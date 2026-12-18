@@ -36,6 +36,10 @@ Perfil → Cuenta guarda `state.email` (solo localStorage, con validación y not
 
 Open `app.html?p2ptest=1#p2p` in two tabs/windows: canvas-generated media instead of camera/mic and a 20s free window (production free window is 300s). Create a room in one tab, join with the room code in the other. Guest is charged 20 coins at the start of each paid minute; host earns the same.
 
+## Red de las llamadas
+
+La señalización usa el broker público de PeerJS (`0.peerjs.com`), así que crear y unirse a salas funciona entre redes distintas con solo el código. La negociación usa la configuración por defecto de `assets/js/vendor/peerjs.min.js`: STUN de Google más los TURN gratuitos de PeerJS (`turn:eu-0.turn.peerjs.com`, `turn:us-0.turn.peerjs.com`, usuario `peerjs`). No hay TURN propio: si ese relay se satura o la red bloquea UDP, la llamada puede no cerrar ICE. Por eso `p2p.js` arma un temporizador de 25 s (`armConnectTimeout`) y, si no llega el stream remoto, muestra `connectFail` y vuelve al lobby en vez de quedarse en "Conectando…". Probar siempre con dos redes reales o una VPN antes de dar por bueno un cambio de llamadas.
+
 ## Conventions
 
 - Spanish copy is source of truth in `app.html`; English lives in the `I18N` map in `assets/js/app.js` and `data-en` attributes on the landing page.

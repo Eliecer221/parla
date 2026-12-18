@@ -2,6 +2,10 @@
 
 Static, no-build PWA: `index.html` (landing), `app.html` (app shell), `assets/js/app.js` (state, views, i18n), `assets/js/p2p.js` (peerjs calls), `assets/css/*`, `sw.js` (network-first for code).
 
+## Manual de uso (in-app guide)
+
+`app.html#manual` renders a bilingual manual from `manualCopy()` / `renderManual()` in `assets/js/app.js` (container `#manualBody` is `data-no-i18n`, so copy is rebuilt on language change). Entry points: Perfil → Ayuda → "Manual de uso" (`data-go="manual"`), and the landing footer link `app.html#manual`. `manual` is in `VIEWS` and keeps Perfil highlighted in the bottom nav. Only use icon names that exist in the local `assets/fonts/icons.woff2` subset (no `rocket_launch`, `toll`, `event`, `quiz`, `menu_book`, `expand_more`).
+
 ## Run
 
 `python3 -m http.server 12000` from the repo root (public runtime URL maps to port 12000).

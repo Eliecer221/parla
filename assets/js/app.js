@@ -301,6 +301,12 @@
     '1er min gratis': '1st min free',
     'Libre ahora': 'Free now',
     'Cómo funciona': 'How it works',
+    'Ayuda': 'Help',
+    'Manual': 'Manual',
+    'Manual de uso': 'User manual',
+    'Cómo cobrar, ganar y retirar': 'How to charge, earn and withdraw',
+    'Resumen en la página de inicio': 'Summary on the landing page',
+    'Todo lo que necesitas para empezar en Parla.': 'Everything you need to get started on Parla.',
     'Llamadas P2P ilimitadas': 'Unlimited P2P calls',
     'Directas, cifradas E2E y sin costo por minuto.': 'Direct, E2E-encrypted, and free per minute.',
     'Nuevo': 'New',
@@ -509,6 +515,7 @@
   const els = {
     hostToggle: $('#hostToggle'),
     refBanner: $('#referralBanner'),
+    manualBody: $('#manualBody'),
     hostStatus: $('#hostStatus'),
     hostStatusTitle: $('#hostStatusTitle'),
     hostStatusSub: $('#hostStatusSub'),
@@ -945,6 +952,178 @@
     if (els.refBanner) els.refBanner.hidden = Boolean(state.refBannerClosed);
   };
 
+  const manualCopy = () => {
+    const en = state.lang === 'en';
+    const voice = Number(state.voiceRate) || 20;
+    const video = Number(state.videoRate) || 35;
+    const usdc = (coins) => `${fmtDec(coins / 100)} USDC`;
+
+    const facts = [
+      { value: en ? '5 min' : '5 min', label: en ? 'free per call' : 'gratis por conexión' },
+      { value: `${voice}/min`, label: en ? 'voice' : 'voz' },
+      { value: `${video}/min`, label: en ? 'video' : 'video' },
+      { value: '100 = 1', label: en ? 'coins = USDC' : 'monedas = USDC' },
+    ];
+
+    const sections = [
+      {
+        icon: 'bolt',
+        title: en ? 'Getting started' : 'Cómo empezar',
+        steps: en
+          ? [
+            'Complete your profile: name, city and the languages you speak.',
+            'Turn on the Earnings switch in the header so you show up online and receive calls.',
+            'Set your voice and video rates in Profile → Your rates.',
+            'Share your invite link: you and your friend both get 60 coins.',
+          ]
+          : [
+            'Completa tu perfil: nombre, ciudad y los idiomas que hablas.',
+            'Activa el interruptor Cobrar en la cabecera para aparecer en línea y recibir llamadas.',
+            'Ajusta tus tarifas de voz y video en Perfil → Tus tarifas.',
+            'Comparte tu enlace de invitación: tú y tu amigo reciben 60 monedas.',
+          ],
+      },
+      {
+        icon: 'payments',
+        title: en ? 'How you earn coins' : 'Cómo ganas monedas',
+        rows: [
+          [en ? 'Voice call' : 'Llamada de voz', `${voice}/min`],
+          [en ? 'Video call' : 'Videollamada', `${video}/min`],
+          [en ? 'P2P call' : 'Llamada P2P', '20/min'],
+        ],
+        body: en
+          ? `At ${voice}/min, half an hour of voice pays ${fmtInt(voice * 30)} coins (${usdc(voice * 30)}). One hour of video pays ${fmtInt(video * 60)} coins (${usdc(video * 60)}).`
+          : `Con ${voice}/min, media hora de voz son ${fmtInt(voice * 30)} monedas (${usdc(voice * 30)}). Una hora de video son ${fmtInt(video * 60)} monedas (${usdc(video * 60)}).`,
+        note: en
+          ? 'The first stretch of every connection is free (5 minutes; 30 on holidays). Nothing is charged or earned during it. After that, billing runs by the second.'
+          : 'El primer tramo de cada conexión es gratis (5 minutos; 30 en festivos). Ahí no se cobra ni se gana. Después se cobra por segundo.',
+      },
+      {
+        icon: 'currency_exchange',
+        title: en ? 'Coins and withdrawals' : 'Monedas y retiros',
+        rows: en
+          ? [
+            ['1 coin', '0.01 USDC'],
+            ['100 coins', '1.00 USDC'],
+            ['Minimum withdrawal', '100 coins'],
+            ['Fee', '0 · covered by Parla'],
+          ]
+          : [
+            ['1 moneda', '0,01 USDC'],
+            ['100 monedas', '1,00 USDC'],
+            ['Retiro mínimo', '100 monedas'],
+            ['Comisión', '0 · la cubre Parla'],
+          ],
+        note: en
+          ? 'Your balance updates every second while you talk. Withdrawals land in your Polygon wallet; timing depends on the network.'
+          : 'El saldo se actualiza cada segundo mientras hablas. El retiro llega a tu wallet en Polygon; el tiempo depende de la red.',
+      },
+      {
+        icon: 'lock',
+        title: en ? 'P2P calls' : 'Llamadas P2P',
+        steps: en
+          ? [
+            'Create a room and share the 6-character code.',
+            'The other person taps Join and the call starts on its own.',
+            'Audio and video travel directly between both browsers, encrypted end to end.',
+          ]
+          : [
+            'Crea una sala y comparte el código de 6 caracteres.',
+            'La otra persona toca Unirme y la llamada empieza sola.',
+            'El audio y el video van directos entre los dos navegadores, cifrados de extremo a extremo.',
+          ],
+      },
+      {
+        icon: 'translate',
+        title: en ? 'AI translation' : 'Traducción IA',
+        body: en
+          ? 'With translation on you see live subtitles in your language while the other person speaks. Toggle it in Profile → AI translation.'
+          : 'Con la traducción activa ves subtítulos en vivo en tu idioma mientras la otra persona habla. Se enciende o apaga en Perfil → Traducción IA.',
+      },
+      {
+        icon: 'schedule',
+        title: en ? 'Free minutes and promos' : 'Minutos gratis y promociones',
+        body: en
+          ? 'Every new connection starts with 5 free minutes. On holidays it is 30 minutes: February 14, November 1 and 2, December 24 and 25, December 31, January 1 and Thanksgiving.'
+          : 'Cada conexión nueva arranca con 5 minutos gratis. En festivos son 30 minutos: 14 de febrero, 1 y 2 de noviembre, 24 y 25 de diciembre, 31 de diciembre, 1 de enero y el Día de Acción de Gracias.',
+      },
+      {
+        icon: 'shield',
+        title: en ? 'Privacy and safety' : 'Privacidad y seguridad',
+        body: en
+          ? 'P2P calls are never recorded and the media does not go through Parla servers. Adults only (18+). Payments are processed with protection, and if a call drops you only pay for the time you talked.'
+          : 'Las llamadas P2P no se graban y el audio y el video no pasan por servidores de Parla. Solo mayores de 18. Los pagos se procesan con protección y, si una llamada se corta, solo pagas el tiempo que hablaste.',
+      },
+    ];
+
+    const faq = en
+      ? [
+        ['When do I start earning?', 'As soon as the free stretch of the connection ends. From that second on, every minute is added to your balance.'],
+        ['Is there a time limit?', 'No. You can talk as long as you want; billing is per minute with no cap.'],
+        ['How do I withdraw?', 'Wallet → Withdraw USDC. The minimum is 100 coins and Parla covers the fee.'],
+        ['Can I change my rates?', 'Yes, in Profile → Your rates with the + and − buttons. The change applies to your next calls.'],
+        ['Where do I see what I earned?', 'In Calls (Earned) and in Wallet (Earned this week plus every movement).'],
+      ]
+      : [
+        ['¿Cuándo empiezo a cobrar?', 'Cuando termina el tramo gratis de la conexión. Desde ese segundo, cada minuto se suma a tu saldo.'],
+        ['¿Hay límite de duración?', 'No. Puedes hablar todo lo que quieras; el cobro es por minuto y sin tope.'],
+        ['¿Cómo retiro mis monedas?', 'Monedero → Retirar USDC. El mínimo es 100 monedas y la comisión la cubre Parla.'],
+        ['¿Puedo cambiar mis tarifas?', 'Sí, en Perfil → Tus tarifas con los botones + y −. El cambio aplica a las siguientes llamadas.'],
+        ['¿Dónde veo lo que gané?', 'En Llamadas (Ganado) y en Monedero (Ganado esta semana y cada movimiento).'],
+      ];
+
+    return {
+      intro: en
+        ? 'Parla is a live conversation app: practice languages, give quick mentoring and earn coins for every minute you talk as a host. Coins convert to USDC.'
+        : 'Parla es una app de conversaciones en vivo: practicas idiomas, das mentorías cortas y ganas monedas por cada minuto que hablas como anfitrión. Las monedas se convierten en USDC.',
+      facts,
+      sections,
+      faq,
+      faqTitle: en ? 'Frequently asked' : 'Preguntas frecuentes',
+      foot: en
+        ? 'You can reopen this manual any time from Profile → Help.'
+        : 'Puedes volver a abrir este manual cuando quieras desde Perfil → Ayuda.',
+    };
+  };
+
+  const renderManual = () => {
+    if (!els.manualBody) return;
+    const copy = manualCopy();
+    const facts = copy.facts
+      .map((f) => `<div class="manual-fact"><span class="mono manual-fact__value">${f.value}</span><span class="label-sm muted">${f.label}</span></div>`)
+      .join('');
+    const sections = copy.sections
+      .map((s) => `
+        <section class="manual-card">
+          <header class="manual-card__head">
+            <span class="manual-card__icon" aria-hidden="true"><span class="ms">${s.icon}</span></span>
+            <h2 class="title-md">${s.title}</h2>
+          </header>
+          ${s.body ? `<p class="body-md muted">${s.body}</p>` : ''}
+          ${s.steps ? `<ol class="manual-steps">${s.steps.map((step, i) => `<li><span class="manual-steps__num mono">${i + 1}</span><span class="body-md">${step}</span></li>`).join('')}</ol>` : ''}
+          ${s.rows ? `<div class="manual-rows">${s.rows.map(([k, v]) => `<div class="manual-row"><span class="body-md">${k}</span><span class="mono">${v}</span></div>`).join('')}</div>` : ''}
+          ${s.note ? `<p class="manual-note"><span class="ms" aria-hidden="true">info</span><span class="label-sm">${s.note}</span></p>` : ''}
+        </section>`)
+      .join('');
+    const faq = copy.faq
+      .map(([q, a]) => `<details><summary>${q}</summary><p class="body-md muted">${a}</p></details>`)
+      .join('');
+    els.manualBody.innerHTML = `
+      <div class="manual-hero">
+        <p class="body-md">${copy.intro}</p>
+        <div class="manual-facts">${facts}</div>
+      </div>
+      ${sections}
+      <section class="manual-card">
+        <header class="manual-card__head">
+          <span class="manual-card__icon" aria-hidden="true"><span class="ms">question_answer</span></span>
+          <h2 class="title-md">${copy.faqTitle}</h2>
+        </header>
+        <div class="manual-faq">${faq}</div>
+      </section>
+      <p class="manual-foot label-sm muted">${copy.foot}</p>`;
+  };
+
   const renderAll = () => {
     renderBalance();
     renderBanners();
@@ -960,6 +1139,7 @@
     renderPrefs();
     renderTheme();
     renderLang();
+    renderManual();
   };
 
   /* ========================================================================
@@ -978,13 +1158,14 @@
      Navigation
      ======================================================================== */
 
-  const VIEWS = ['explorar', 'llamadas', 'monedero', 'perfil'];
+  const VIEWS = ['explorar', 'llamadas', 'monedero', 'perfil', 'manual'];
 
   const setView = (view, { updateHash = true } = {}) => {
     if (!VIEWS.includes(view)) view = 'explorar';
     $$('.view').forEach((section) => section.classList.toggle('is-active', section.dataset.view === view));
+    const navView = view === 'manual' ? 'perfil' : view;
     $$('.nav-item').forEach((btn) => {
-      const active = btn.dataset.nav === view;
+      const active = btn.dataset.nav === navView;
       btn.classList.toggle('is-active', active);
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');

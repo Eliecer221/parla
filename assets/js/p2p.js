@@ -42,6 +42,7 @@
       shareText: 'Entra a mi sala P2P de Parla con el código',
       mediaFallback: 'Seguimos solo con audio.',
       camUnavailable: 'Este dispositivo no tiene cámara.',
+      connectFail: 'No pudimos conectar la llamada. Revisa tu red: si estás con VPN o datos móviles, prueba sin VPN o desde otra red.',
     },
     en: {
       preparing: 'Getting camera and microphone ready…',
@@ -71,6 +72,7 @@
       shareText: 'Join my Parla P2P room with code',
       mediaFallback: 'Continuing with audio only.',
       camUnavailable: 'This device has no camera.',
+      connectFail: 'We could not connect the call. Check your network: if you are on a VPN or mobile data, try without the VPN or from another network.',
     },
   };
 
@@ -113,6 +115,7 @@
   let active = false;
   let role = null;
   let billedMinutes = 0;
+  let connectTimer = null;
 
   const randomCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
 
@@ -200,8 +203,24 @@
     refreshBalance();
   };
 
+  const clearConnectTimeout = () => {
+    clearTimeout(connectTimer);
+    connectTimer = null;
+  };
+
+  const armConnectTimeout = () => {
+    clearConnectTimeout();
+    connectTimer = setTimeout(() => {
+      if (!active || remoteVideo.srcObject) return;
+      setError(t('connectFail'));
+      cleanup();
+      resetUi();
+    }, 25000);
+  };
+
   const cleanup = () => {
     stopTimer();
+    clearConnectTimeout();
     if (call) {
       try { call.close(); } catch (err) { /* already closed */ }
       call = null;
@@ -276,6 +295,7 @@
   };
 
   const showConnected = (stream) => {
+    clearConnectTimeout();
     remoteVideo.srcObject = stream;
     remoteVideo.hidden = false;
     placeholder.hidden = true;
@@ -419,6 +439,7 @@
       incoming.answer(localStream);
       bindCall(incoming);
       showStage(t('connecting'));
+      armConnectTimeout();
     });
     peer.on('error', peerError);
     peer.on('disconnected', () => {
@@ -466,6 +487,7 @@
         return;
       }
       bindCall(outgoing);
+      armConnectTimeout();
     });
     peer.on('error', peerError);
   };

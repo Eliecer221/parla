@@ -234,6 +234,7 @@
     callFilter: 'todas',
     selectedPack: 300,
     payMethod: 'USDC',
+    email: '',
     profile: {
       name: 'Elena Vargas',
       handle: '@elena.v',
@@ -302,6 +303,14 @@
     'Libre ahora': 'Free now',
     'Cómo funciona': 'How it works',
     'Ayuda': 'Help',
+    'Cuenta': 'Account',
+    'Correo de la cuenta': 'Account email',
+    'Sin correo': 'No email',
+    'Correo electrónico': 'Email address',
+    'Para avisos y para recuperar el acceso.': 'For alerts and account recovery.',
+    'Se guarda solo en este dispositivo. Todavía no es una cuenta con contraseña.': 'Saved on this device only. It is not an account with a password yet.',
+    'Escribe un correo válido.': 'Enter a valid email address.',
+    'Guardar correo': 'Save email',
     'Manual': 'Manual',
     'Manual de uso': 'User manual',
     'Cómo cobrar, ganar y retirar': 'How to charge, earn and withdraw',
@@ -516,6 +525,9 @@
     hostToggle: $('#hostToggle'),
     refBanner: $('#referralBanner'),
     manualBody: $('#manualBody'),
+    profileEmail: $('#profileEmail'),
+    emailInput: $('#emailInput'),
+    emailError: $('#emailError'),
     hostStatus: $('#hostStatus'),
     hostStatusTitle: $('#hostStatusTitle'),
     hostStatusSub: $('#hostStatusSub'),
@@ -924,6 +936,7 @@
     els.profileName.textContent = state.profile.name;
     els.profileHandle.textContent = `${state.profile.handle} · ${state.profile.city}`;
     els.profileCalls.textContent = fmtInt(state.profile.calls);
+    if (els.profileEmail) els.profileEmail.textContent = state.email || t('Sin correo');
   };
 
   const renderPrefs = () => {
@@ -971,13 +984,13 @@
         title: en ? 'Getting started' : 'Cómo empezar',
         steps: en
           ? [
-            'Complete your profile: name, city and the languages you speak.',
+            'Complete your profile: name, city and the languages you speak. Add your email in Profile → Account.',
             'Turn on the Earnings switch in the header so you show up online and receive calls.',
             'Set your voice and video rates in Profile → Your rates.',
             'Share your invite link: you and your friend both get 60 coins.',
           ]
           : [
-            'Completa tu perfil: nombre, ciudad y los idiomas que hablas.',
+            'Completa tu perfil: nombre, ciudad y los idiomas que hablas. Añade tu correo en Perfil → Cuenta.',
             'Activa el interruptor Cobrar en la cabecera para aparecer en línea y recibir llamadas.',
             'Ajusta tus tarifas de voz y video en Perfil → Tus tarifas.',
             'Comparte tu enlace de invitación: tú y tu amigo reciben 60 monedas.',
@@ -1187,6 +1200,7 @@
     chat: 'sheetChat',
     summary: 'sheetSummary',
     profile: 'sheetProfile',
+    email: 'sheetEmail',
   };
 
   let lastFocused = null;
@@ -1674,7 +1688,11 @@
       const name = target.dataset.open;
       if (name === 'withdraw') openWithdraw();
       else if (name === 'recharge') openSheet('recharge');
-      else if (name === 'profile') {
+      else if (name === 'email') {
+        els.emailInput.value = state.email || '';
+        els.emailError.hidden = true;
+        openSheet('email');
+      } else if (name === 'profile') {
         $('#editName').value = state.profile.name;
         $('#editCity').value = state.profile.city;
         $('#editBio').value = state.profile.bio;
@@ -1792,6 +1810,25 @@
     renderProfile();
     closeAllSheets();
     toast('Perfil actualizado', 'Profile updated');
+  });
+
+  $('#saveEmail').addEventListener('click', () => {
+    const value = els.emailInput.value.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value);
+    els.emailError.hidden = valid;
+    if (!valid) {
+      els.emailInput.focus();
+      return;
+    }
+    state.email = value;
+    save();
+    renderProfile();
+    closeAllSheets();
+    toast('Correo guardado en este dispositivo', 'Email saved on this device');
+  });
+
+  els.emailInput.addEventListener('input', () => {
+    els.emailError.hidden = true;
   });
 
   $('#editBio').addEventListener('input', (event) => {

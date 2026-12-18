@@ -374,6 +374,18 @@
           </button>
         </div>
 
+        <div class="section-head"><h2 class="title-md">Cuenta</h2></div>
+        <div class="card-list">
+          <button class="row row--btn" type="button" data-open="email">
+            <span class="row__icon"><span class="ms" aria-hidden="true">badge</span></span>
+            <span class="row__text">
+              <span class="label-lg">Correo de la cuenta</span>
+              <span class="label-sm muted" id="profileEmail">Sin correo</span>
+            </span>
+            <span class="ms row__chevron" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
         <div class="section-head"><h2 class="title-md">Ayuda</h2></div>
         <div class="card-list">
           <button class="row row--btn" type="button" data-go="manual">
@@ -747,6 +759,32 @@
         <p class="fine-print fine-print--left"><span id="bioCount">92</span>/140 caracteres</p>
 
         <button class="btn btn--primary btn--block" type="button" id="saveProfile">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-root" id="sheetEmail" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="emailTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <div>
+          <h2 class="headline-md" id="emailTitle">Correo de la cuenta</h2>
+          <p class="label-sm muted">Para avisos y para recuperar el acceso.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="sheet__body">
+        <label class="field-label" for="emailInput">Correo electrónico</label>
+        <div class="field"><input class="field__input" id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" maxlength="80"></div>
+        <p class="field-error" id="emailError" role="alert" hidden>Escribe un correo válido.</p>
+        <div class="info-note">
+          <span class="ms" aria-hidden="true">info</span>
+          Se guarda solo en este dispositivo. Todavía no es una cuenta con contraseña.
+        </div>
+        <button class="btn btn--primary btn--block" type="button" id="saveEmail">Guardar correo</button>
       </div>
     </div>
   </div>

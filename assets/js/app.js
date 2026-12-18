@@ -1,0 +1,1486 @@
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const STORAGE_KEY = 'parla.state.v1';
+
+  let intFmt;
+  let decFmt;
+  let oneFmt;
+  const buildFormatters = () => {
+    const locale = state.lang === 'en' ? 'en-US' : 'es-ES';
+    intFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, useGrouping: 'always' });
+    decFmt = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    oneFmt = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  };
+
+  const fmtInt = (n) => intFmt.format(Math.round(n));
+  const fmtDec = (n) => decFmt.format(n);
+  const fmtOne = (n) => oneFmt.format(n);
+
+  const mmss = (totalSeconds) => {
+    const s = Math.max(0, Math.floor(totalSeconds));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  const humanTime = (seconds) => {
+    const mins = Math.round(seconds / 60);
+    if (mins < 60) return `${mins} min`;
+    return `${Math.floor(mins / 60)} h ${mins % 60} m`;
+  };
+
+  const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+
+  const uid = () => `id-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
+
+  /* ========================================================================
+     Data
+     ======================================================================== */
+
+  const HOSTS = [
+    {
+      id: 'mariana', name: 'Mariana Costa', country: 'Brasil', language: 'Portugués',
+      ai: true, rate: 20, videoRate: 35, freeFirst: true, img: 'assets/img/mariana.jpg',
+      topics: ['idiomas', 'viajes'],
+      bio: 'Te ayudo a soltar tu portugués con charlas sobre música, viajes por Río y consejos locales en sesiones de 5 a 15 minutos.',
+      captions: [
+        { orig: 'Vamos falar de música brasileira?', tr: '¿Hablamos de música brasileña?' },
+        { orig: 'O Rio tem praias lindas e muita música ao vivo.', tr: 'Río tiene playas hermosas y mucha música en vivo.' },
+        { orig: 'Você fala muito bem! Vamos praticar mais.', tr: '¡Hablas muy bien! Practiquemos un poco más.' },
+      ],
+      chat: {
+        greeting: { orig: 'Oi! Tudo bem? Sobre o que você quer falar?', tr: '¡Hola! ¿Todo bien? ¿De qué quieres hablar?' },
+        quick: ['Practicar portugués', 'Viajes por Río', 'Música brasileña'],
+        replies: [
+          { orig: 'Perfeito! Vamos começar devagar, sem pressa.', tr: '¡Perfecto! Empecemos despacio, sin prisa.' },
+          { orig: 'Adoro falar do Rio. Você já visitou o Brasil?', tr: 'Me encanta hablar de Río. ¿Ya visitaste Brasil?' },
+          { orig: 'Que legal! Me conta mais sobre você.', tr: '¡Qué bien! Cuéntame más sobre ti.' },
+        ],
+      },
+    },
+    {
+      id: 'mateo', name: 'Mateo Ríos', country: 'Argentina', language: 'Programación',
+      ai: false, rate: 28, videoRate: 43, freeFirst: false, img: 'assets/img/mateo.jpg',
+      topics: ['programacion'],
+      bio: 'Reviso tu código en vivo, resolvemos bugs juntos y te explico arquitectura sin vueltas en sesiones cortas.',
+      captions: [
+        { orig: '¿Quieres que revisemos tu último commit?' },
+        { orig: 'Empecemos por el error de la consola.' },
+        { orig: 'Tu función quedó mucho más limpia.' },
+      ],
+      chat: {
+        greeting: { orig: '¡Hola! ¿En qué proyecto estás trabajando?' },
+        quick: ['Revisar mi código', 'Dudas de React', 'Consejos de portafolio'],
+        replies: [
+          { orig: 'Dale, compárteme el error y lo vemos juntos.' },
+          { orig: 'Para React, empieza separando el estado de la vista.' },
+          { orig: 'Tu portafolio necesita dos proyectos bien contados, no diez.' },
+        ],
+      },
+    },
+    {
+      id: 'lucia', name: 'Lucía Ferrer', country: 'España', language: 'Cocina',
+      ai: false, rate: 24, videoRate: 39, freeFirst: true, img: 'assets/img/lucia.jpg',
+      topics: ['cocina'],
+      bio: 'Cocinamos juntos una receta sencilla por videollamada y te paso mis trucos de cocina mediterránea.',
+      captions: [
+        { orig: 'Hoy hacemos una paella para dos.' },
+        { orig: 'El secreto está en no remover el arroz.' },
+        { orig: '¡Mira qué color tiene el sofrito!' },
+      ],
+      chat: {
+        greeting: { orig: '¡Hola! ¿Qué te apetece cocinar hoy?' },
+        quick: ['Receta de paella', 'Cocina rápida', 'Postres fáciles'],
+        replies: [
+          { orig: 'Con arroz, azafrán y paciencia ya tienes media paella.' },
+          { orig: 'Para algo rápido: tortilla de patatas y listo.' },
+          { orig: 'Un buen postre no necesita más de cinco ingredientes.' },
+        ],
+      },
+    },
+    {
+      id: 'kenji', name: 'Kenji Watanabe', country: 'Japón', language: 'Idiomas',
+      ai: true, rate: 32, videoRate: 47, freeFirst: false, img: 'assets/img/kenji.jpg',
+      topics: ['idiomas'],
+      bio: 'Practica japonés conversacional conmigo. Hablamos despacio y con traducción IA en vivo.',
+      captions: [
+        { orig: 'ゆっくり話しましょう。', tr: 'Hablemos despacio.' },
+        { orig: '日本語はとても面白いです。', tr: 'El japonés es muy interesante.' },
+        { orig: 'いい発音ですね！', tr: '¡Tu pronunciación es buena!' },
+      ],
+      chat: {
+        greeting: { orig: 'こんにちは！今日は何を話しましょうか。', tr: '¡Hola! ¿De qué hablamos hoy?' },
+        quick: ['Practicar japonés', 'Cultura japonesa', 'Viajar a Tokio'],
+        replies: [
+          { orig: 'いいですね。ゆっくり練習しましょう。', tr: '¡Genial! Practiquemos despacio.' },
+          { orig: '東京は春が一番きれいです。', tr: 'Tokio es más bonito en primavera.' },
+          { orig: 'とても上手です！', tr: '¡Lo haces muy bien!' },
+        ],
+      },
+    },
+    {
+      id: 'amara', name: 'Amara Okafor', country: 'Nigeria', language: 'Viajes',
+      ai: true, rate: 18, videoRate: 33, freeFirst: true, img: 'assets/img/amara.jpg',
+      topics: ['viajes'],
+      bio: 'Te cuento cómo viajar por África Occidental con poco presupuesto y te ayudo con tu inglés.',
+      captions: [
+        { orig: "Let's talk about Lagos!", tr: '¡Hablemos de Lagos!' },
+        { orig: 'Have you traveled to Africa before?', tr: '¿Has viajado a África antes?' },
+        { orig: "You're doing great!", tr: '¡Lo estás haciendo muy bien!' },
+      ],
+      chat: {
+        greeting: { orig: 'Hi! Where would you like to travel next?', tr: '¡Hola! ¿A dónde te gustaría viajar?' },
+        quick: ['Viajar a Lagos', 'Practicar inglés', 'Presupuesto bajo'],
+        replies: [
+          { orig: 'Lagos is loud, warm and full of music.', tr: 'Lagos es ruidosa, cálida y llena de música.' },
+          { orig: 'You can travel for less than you think.', tr: 'Puedes viajar por menos de lo que crees.' },
+          { orig: 'Your English is getting better!', tr: '¡Tu inglés está mejorando!' },
+        ],
+      },
+    },
+    {
+      id: 'theo', name: 'Théo Laurent', country: 'Francia', language: 'Idiomas',
+      ai: true, rate: 22, videoRate: 37, freeFirst: false, img: 'assets/img/theo.jpg',
+      topics: ['idiomas', 'viajes'],
+      bio: 'Conversación en francés sobre cine, viajes y cultura. Corrijo tu pronunciación sin interrumpir.',
+      captions: [
+        { orig: 'On parle de Paris ?', tr: '¿Hablamos de París?' },
+        { orig: 'Ta prononciation est très bonne.', tr: 'Tu pronunciación es muy buena.' },
+        { orig: 'À bientôt !', tr: '¡Hasta pronto!' },
+      ],
+      chat: {
+        greeting: { orig: 'Salut ! On parle de quoi aujourd’hui ?', tr: '¡Hola! ¿De qué hablamos hoy?' },
+        quick: ['Practicar francés', 'Cine francés', 'Viajar a París'],
+        replies: [
+          { orig: 'Très bien, allons-y doucement.', tr: 'Muy bien, vamos despacio.' },
+          { orig: 'J’adore le cinéma français.', tr: 'Me encanta el cine francés.' },
+          { orig: 'C’est très bien ! Continue.', tr: '¡Está muy bien! Continúa.' },
+        ],
+      },
+    },
+    {
+      id: 'sofia', name: 'Sofía Méndez', country: 'México', language: 'Cocina',
+      ai: false, rate: 16, videoRate: 31, freeFirst: true, img: 'assets/img/sofia.jpg',
+      topics: ['cocina'],
+      bio: 'Te enseño recetas mexicanas de todos los días: mole, salsas y pan dulce en charlas de 10 minutos.',
+      captions: [
+        { orig: '¿Probaste el mole de mi abuela?' },
+        { orig: 'La salsa necesita chile y paciencia.' },
+        { orig: '¡Quedó delicioso!' },
+      ],
+      chat: {
+        greeting: { orig: '¡Hola! ¿Qué antojo traes hoy?' },
+        quick: ['Receta de mole', 'Salsas mexicanas', 'Pan dulce'],
+        replies: [
+          { orig: 'El mole lleva chocolate y mucho cariño.' },
+          { orig: 'Empieza con una salsa de tomate verde.' },
+          { orig: 'El pan dulce sabe mejor recién hecho.' },
+        ],
+      },
+    },
+    {
+      id: 'noah', name: 'Noah Berg', country: 'Alemania', language: 'Programación',
+      ai: true, rate: 30, videoRate: 45, freeFirst: false, img: 'assets/img/noah.jpg',
+      topics: ['programacion'],
+      bio: 'Pair programming en inglés o alemán. Revisamos tests, rendimiento y buenas prácticas.',
+      captions: [
+        { orig: 'Wir sprechen langsam.', tr: 'Hablemos despacio.' },
+        { orig: 'Deutsch ist logisch.', tr: 'El alemán es lógico.' },
+        { orig: 'Sehr gut gemacht!', tr: '¡Muy bien hecho!' },
+      ],
+      chat: {
+        greeting: { orig: 'Hallo! Woran arbeitest du gerade?', tr: '¡Hola! ¿En qué estás trabajando?' },
+        quick: ['Revisar tests', 'Dudas de TypeScript', 'Practicar alemán'],
+        replies: [
+          { orig: 'Fangen wir mit einem kleinen Test an.', tr: 'Empecemos con una prueba pequeña.' },
+          { orig: 'TypeScript hilft, Fehler früher zu finden.', tr: 'TypeScript ayuda a encontrar errores antes.' },
+          { orig: 'Sehr gut! Weiter so.', tr: '¡Muy bien! Sigue así.' },
+        ],
+      },
+    },
+  ];
+
+  const PACKS = [
+    { coins: 100, price: 1.0, note: '≈ 5 min de voz' },
+    { coins: 300, price: 2.85, note: 'Ahorra 5%', badge: 'Popular' },
+    { coins: 700, price: 6.3, note: 'Ahorra 10%' },
+    { coins: 1500, price: 12.75, note: 'Ahorra 15%' },
+  ];
+
+  const seedState = () => ({
+    balance: 140,
+    hostMode: true,
+    translation: true,
+    notifications: true,
+    voiceRate: 20,
+    videoRate: 35,
+    theme: 'light',
+    lang: 'es',
+    topic: 'todos',
+    callFilter: 'todas',
+    selectedPack: 300,
+    payMethod: 'USDC',
+    profile: {
+      name: 'Elena Vargas',
+      handle: '@elena.v',
+      city: 'Ciudad de México',
+      bio: 'Practico idiomas todas las tardes. Te ayudo con español y con charlas tranquilas.',
+      calls: 128,
+    },
+    history: [
+      { id: 'h1', hostId: 'mariana', direction: 'out', mode: 'voice', seconds: 724, amount: -240, group: 'Hoy', when: '09:14' },
+      { id: 'h2', hostId: 'lucia', direction: 'in', mode: 'voice', seconds: 1452, amount: 576, group: 'Hoy', when: '08:02' },
+      { id: 'h3', hostId: 'kenji', direction: 'out', mode: 'video', seconds: 512, amount: -256, group: 'Ayer', when: '21:40' },
+      { id: 'h4', hostId: 'amara', direction: 'in', mode: 'video', seconds: 905, amount: 525, group: 'Ayer', when: '18:12' },
+      { id: 'h5', hostId: 'mateo', direction: 'out', mode: 'voice', seconds: 378, amount: -168, group: 'Esta semana', when: '16 dic · 12:30' },
+      { id: 'h6', hostId: 'theo', direction: 'in', mode: 'voice', seconds: 1870, amount: 682, group: 'Esta semana', when: '15 dic · 20:05' },
+    ],
+    tx: [
+      { id: 't1', kind: 'recharge', title: 'Recarga de 100 monedas', when: 'Hoy · 08:12', amount: 100 },
+      { id: 't2', kind: 'call', title: 'Llamada con Mariana Costa', hostName: 'Mariana Costa', when: 'Hoy · 09:14', amount: -240 },
+      { id: 't3', kind: 'earning', title: 'Ganancia como anfitriona', when: 'Ayer · 18:12', amount: 525 },
+      { id: 't4', kind: 'withdraw', title: 'Retiro a USDC', when: '16 dic · 10:02', amount: -500 },
+      { id: 't5', kind: 'recharge', title: 'Recarga de 300 monedas', when: '14 dic · 19:40', amount: 300 },
+    ],
+  });
+
+  const loadState = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return seedState();
+      const parsed = JSON.parse(raw);
+      const base = seedState();
+      return {
+        ...base,
+        ...parsed,
+        profile: { ...base.profile, ...(parsed.profile || {}) },
+        history: Array.isArray(parsed.history) ? parsed.history : base.history,
+        tx: Array.isArray(parsed.tx) ? parsed.tx : base.tx,
+      };
+    } catch (err) {
+      return seedState();
+    }
+  };
+
+  let state = loadState();
+
+  const I18N_EN = {
+    'Voz y video · +18': 'Voice & video · 18+',
+    'Cobrar': 'Charge',
+    'Tarifas': 'Rates',
+    'Explorar': 'Explore',
+    'Llamadas': 'Calls',
+    'Monedero': 'Wallet',
+    'Perfil': 'Profile',
+    'Personas en línea': 'People online',
+    'Traducción IA': 'AI translation',
+    'Todos': 'All',
+    'Todas': 'All',
+    'Idiomas': 'Languages',
+    'Viajes': 'Travel',
+    'Programación': 'Programming',
+    'Cocina': 'Cooking',
+    'Idioma': 'Language',
+    'No hay personas en línea con este tema ahora mismo. Prueba otro filtro.': 'No one is online with this topic right now. Try another filter.',
+    'Chat gratis': 'Free chat',
+    'Llamar': 'Call',
+    '1er min gratis': '1st min free',
+    'Recibes llamadas': 'Receiving calls',
+    'Voz': 'Voice',
+    'Video': 'Video',
+    'Retiro en USDC': 'Withdraw in USDC',
+    'Modo oyente · No recibes llamadas': 'Listener mode · Not receiving calls',
+    'Activa Cobrar para ganar monedas': 'Turn on Charge to earn coins',
+    'Activar': 'Turn on',
+    'IA': 'AI',
+    'Español': 'Spanish',
+    'Portugués': 'Portuguese',
+    'Inglés': 'English',
+    'Brasil': 'Brazil',
+    'España': 'Spain',
+    'Japón': 'Japan',
+    'Francia': 'France',
+    'Alemania': 'Germany',
+    'México': 'Mexico',
+    'Nigeria': 'Nigeria',
+    'Argentina': 'Argentina',
+    'Tu historial de voz y video, con lo que ganaste y gastaste.': 'Your voice and video history, with what you earned and spent.',
+    'Salientes': 'Outgoing',
+    'Entrantes': 'Incoming',
+    'Ganado': 'Earned',
+    'Gastado': 'Spent',
+    'Tiempo': 'Time',
+    'en llamada': 'on calls',
+    'Todavía no hay llamadas en este filtro.': 'No calls in this filter yet.',
+    'Hoy': 'Today',
+    'Ayer': 'Yesterday',
+    'Esta semana': 'This week',
+    'Entrante': 'Incoming',
+    'Saliente': 'Outgoing',
+    'Gratis': 'Free',
+    'monedas': 'coins',
+    'min como anfitriona': 'min as a host',
+    'llamadas': 'calls',
+    'Monedas para llamar, ganancias y retiros en USDC.': 'Coins to call, earnings and USDC withdrawals.',
+    'Saldo disponible': 'Available balance',
+    'Recargar': 'Top up',
+    'Retirar USDC': 'Withdraw USDC',
+    'Ganado esta semana': 'Earned this week',
+    'Recargar monedas': 'Top up coins',
+    '1 moneda ≈ 0,01 USDC': '1 coin ≈ 0.01 USDC',
+    'Popular': 'Popular',
+    'Tarjeta': 'Card',
+    'Ahorra 5%': 'Save 5%',
+    'Ahorra 10%': 'Save 10%',
+    'Ahorra 15%': 'Save 15%',
+    '≈ 5 min de voz': '≈ 5 min of voice',
+    'Pagar': 'Pay',
+    'Recibes': 'You get',
+    'Pago protegido. Las monedas no caducan.': 'Protected payment. Coins never expire.',
+    'Movimientos': 'Activity',
+    'Ver llamadas': 'View calls',
+    'Recarga de': 'Top-up of',
+    'Retiro de': 'Withdrawal of',
+    'Ganancia como anfitriona': 'Host earnings',
+    'Llamada con': 'Call with',
+    'Ahora': 'Now',
+    'Hace 2 h': '2 h ago',
+    'Hace 2 días': '2 days ago',
+    'valoración': 'rating',
+    'respuesta': 'response',
+    'Tus tarifas': 'Your rates',
+    'Editar': 'Edit',
+    'Llamada de voz': 'Voice call',
+    'Cobras por minuto': 'You charge per minute',
+    'Videollamada': 'Video call',
+    'Cámara + traducción IA': 'Camera + AI translation',
+    'Preferencias': 'Preferences',
+    'Recibir llamadas': 'Receive calls',
+    'Apareces en línea ahora': 'You appear online now',
+    'Subtítulos en tus llamadas': 'Captions on your calls',
+    'Notificaciones': 'Notifications',
+    'Avisos de llamadas y pagos': 'Call and payment alerts',
+    'Apariencia': 'Appearance',
+    'Claro': 'Light',
+    'Oscuro': 'Dark',
+    'Sistema': 'System',
+    'Wallet USDC': 'USDC wallet',
+    'Conectada': 'Connected',
+    'Parla · v1.0 · Solo mayores de 18': 'Parla · v1.0 · 18+ only',
+    'Términos y privacidad': 'Terms & privacy',
+    'Coste': 'Cost',
+    'Silencio': 'Mute',
+    'Altavoz': 'Speaker',
+    'Finalizar': 'End',
+    'Llamada finalizada': 'Call ended',
+    'Con': 'With',
+    'Duración': 'Duration',
+    'Saldo': 'Balance',
+    'Aprovechaste tu primer minuto gratis.': 'You used your free first minute.',
+    'Listo': 'Done',
+    'Llamar de nuevo': 'Call again',
+    'No se descontaron monedas en esta llamada.': 'No coins were deducted on this call.',
+    'En línea · Chat gratis': 'Online · Free chat',
+    'Traducción IA activa · gratis': 'AI translation on · free',
+    'Escribe un mensaje…': 'Type a message…',
+    'Escribe un mensaje': 'Type a message',
+    'Editar perfil': 'Edit profile',
+    'Así te ven las personas antes de llamarte.': 'This is how people see you before calling.',
+    'Nombre': 'Name',
+    'Ciudad': 'City',
+    'Tu saludo': 'Your greeting',
+    '/140 caracteres': '/140 characters',
+    'Guardar cambios': 'Save changes',
+    'Lo que cobras por cada minuto.': 'What you charge per minute.',
+    'Tarifa por minuto': 'Rate per minute',
+    'Incluye traducción IA': 'Includes AI translation',
+    'Tu primer minuto con cada persona es gratis. Después se cobra por segundo.': 'Your first minute with each person is free. After that you pay per second.',
+    'Guardar tarifas': 'Save rates',
+    'Elige un paquete y paga como prefieras.': 'Pick a pack and pay your way.',
+    'Convierte tus monedas y recibe en Polygon.': 'Convert your coins and receive on Polygon.',
+    'Disponible': 'Available',
+    'Monedas a retirar': 'Coins to withdraw',
+    'Todo': 'All',
+    'Comisión de red': 'Network fee',
+    '0 USDC · la cubre Parla': '0 USDC · covered by Parla',
+    'Wallet Polygon': 'Polygon wallet',
+    'El mínimo es 100 monedas.': 'The minimum is 100 coins.',
+    'Retirar': 'Withdraw',
+    'Se descontaron': 'We deducted',
+    'de tu saldo.': 'from your balance.',
+    'Procesando…': 'Processing…',
+  };
+
+  const t = (key) => (state.lang === 'en' ? (I18N_EN[key] || key) : key);
+
+  const textCache = new WeakMap();
+
+  const translateStatic = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('.ms, script, style, [data-no-i18n]')) continue;
+      let entry = textCache.get(node);
+      if (!entry || (node.nodeValue !== entry.src && node.nodeValue !== entry.out)) {
+        entry = { src: node.nodeValue, out: node.nodeValue };
+        textCache.set(node, entry);
+      }
+      const key = entry.src.trim();
+      entry.out = key && state.lang === 'en' && I18N_EN[key]
+        ? entry.src.replace(key, I18N_EN[key])
+        : entry.src;
+      if (node.nodeValue !== entry.out) node.nodeValue = entry.out;
+    }
+  };
+
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { /* storage unavailable */ }
+  };
+
+  const hostById = (id) => HOSTS.find((h) => h.id === id);
+
+  const TOPIC_LABEL = { todos: 'Todos', idiomas: 'Idiomas', viajes: 'Viajes', programacion: 'Programación', cocina: 'Cocina' };
+
+  /* ========================================================================
+     Elements
+     ======================================================================== */
+
+  const els = {
+    hostToggle: $('#hostToggle'),
+    hostStatus: $('#hostStatus'),
+    hostStatusTitle: $('#hostStatusTitle'),
+    hostStatusSub: $('#hostStatusSub'),
+    hostStatusAction: $('#hostStatusAction'),
+    feed: $('#hostFeed'),
+    filters: $('#topicFilters'),
+    callFilters: $('#callFilters'),
+    callList: $('#callList'),
+    txList: $('#txList'),
+    packs: $('#packs'),
+    packsSheet: $('#packsSheet'),
+    payMethods: $('#payMethods'),
+    payMethodsSheet: $('#payMethodsSheet'),
+    rechargeBtn: $('#rechargeBtn'),
+    rechargeSummary: $('#rechargeSummary'),
+    confirmRecharge: $('#confirmRecharge'),
+    withdrawAmount: $('#withdrawAmount'),
+    withdrawSummary: $('#withdrawSummary'),
+    withdrawError: $('#withdrawError'),
+    confirmWithdraw: $('#confirmWithdraw'),
+    balanceUsdc: $('#balanceUsdc'),
+    weekEarnings: $('#weekEarnings'),
+    weekEarningsSub: $('#weekEarningsSub'),
+    statEarned: $('#statEarned'),
+    statSpent: $('#statSpent'),
+    statTime: $('#statTime'),
+    profileName: $('#profileName'),
+    profileHandle: $('#profileHandle'),
+    profileCalls: $('#profileCalls'),
+    profileVoiceRate: $('#profileVoiceRate'),
+    profileVideoRate: $('#profileVideoRate'),
+    voiceRateValue: $('#voiceRateValue'),
+    videoRateValue: $('#videoRateValue'),
+    toast: $('#toast'),
+    themePicker: $('#themePicker'),
+    langPicker: $('#langPicker'),
+    callScreen: $('#callScreen'),
+    callPhoto: $('#callPhoto'),
+    callName: $('#callName'),
+    callMeta: $('#callMeta'),
+    callAiBadge: $('#callAiBadge'),
+    callTimer: $('#callTimer'),
+    callRateBadge: $('#callRateBadge'),
+    callCost: $('#callCost'),
+    callFreeNote: $('#callFreeNote'),
+    capOriginal: $('#capOriginal'),
+    capTranslated: $('#capTranslated'),
+    callCaptions: $('#callCaptions'),
+    miniCall: $('#miniCall'),
+    miniTimer: $('#miniTimer'),
+    btnMute: $('#btnMute'),
+    btnSpeaker: $('#btnSpeaker'),
+    btnVideo: $('#btnVideo'),
+    btnEnd: $('#btnEnd'),
+    chatMessages: $('#chatMessages'),
+    chatQuick: $('#chatQuick'),
+    chatAvatar: $('#chatAvatar'),
+    chatTitle: $('#chatTitle'),
+    chatForm: $('#chatForm'),
+    chatInput: $('#chatInput'),
+  };
+
+  /* ========================================================================
+     Formatting helpers for state
+     ======================================================================== */
+
+  const totals = () => {
+    let earned = 0;
+    let spent = 0;
+    let seconds = 0;
+    state.history.forEach((h) => {
+      seconds += h.seconds;
+      if (h.amount >= 0) earned += h.amount;
+      else spent += Math.abs(h.amount);
+    });
+    const incoming = state.history.filter((h) => h.direction === 'in');
+    const weekSeconds = incoming.reduce((acc, h) => acc + h.seconds, 0);
+    const weekCoins = incoming.reduce((acc, h) => acc + h.amount, 0);
+    return { earned, spent, seconds, weekSeconds, weekCoins, incoming: incoming.length };
+  };
+
+  /* ========================================================================
+     Rendering
+     ======================================================================== */
+
+  const renderBalance = () => {
+    $$('[data-balance]').forEach((node) => { node.textContent = fmtInt(state.balance); });
+    if (els.balanceUsdc) els.balanceUsdc.textContent = `≈ ${fmtDec(state.balance / 100)} USDC`;
+    const withdrawBalance = $('.withdraw-balance .mono');
+    if (withdrawBalance) withdrawBalance.innerHTML = `<span data-balance>${fmtInt(state.balance)}</span> ${t('monedas')}`;
+    updateWithdrawPreview();
+  };
+
+  const renderHostMode = () => {
+    const on = state.hostMode;
+    els.hostToggle.setAttribute('aria-checked', String(on));
+    els.hostStatus.dataset.on = String(on);
+
+    if (on) {
+      els.hostStatusTitle.textContent = `${t('Recibes llamadas')} · ${t('Voz')} ${state.voiceRate}/min`;
+      els.hostStatusSub.textContent = `${t('Video')} ${state.videoRate}/min · ${t('Retiro en USDC')}`;
+      els.hostStatusAction.textContent = t('Tarifas');
+      els.hostStatusAction.dataset.open = 'rates';
+      delete els.hostStatusAction.dataset.action;
+    } else {
+      els.hostStatusTitle.textContent = t('Modo oyente · No recibes llamadas');
+      els.hostStatusSub.textContent = t('Activa Cobrar para ganar monedas');
+      els.hostStatusAction.textContent = t('Activar');
+      delete els.hostStatusAction.dataset.open;
+      els.hostStatusAction.dataset.action = 'enable-host';
+    }
+
+    $$('[data-switch="hostMode"]').forEach((sw) => sw.setAttribute('aria-checked', String(on)));
+  };
+
+  const renderRates = () => {
+    els.voiceRateValue.textContent = state.voiceRate;
+    els.videoRateValue.textContent = state.videoRate;
+    els.profileVoiceRate.textContent = `${state.voiceRate}/min`;
+    els.profileVideoRate.textContent = `${state.videoRate}/min`;
+    renderHostMode();
+  };
+
+  const hostCard = (host) => `
+    <article class="host-card" data-host="${host.id}">
+      <header class="host-card__top">
+        <div class="host-card__person">
+          <div class="avatar-wrap">
+            <img class="avatar" src="${host.img}" alt="Foto de ${esc(host.name)}" loading="lazy">
+            <span class="avatar__online" aria-label="En línea"></span>
+          </div>
+          <div class="host-card__id">
+            <h2 class="host-card__name">${esc(host.name)}</h2>
+            <p class="host-card__meta">${t(host.country)} · ${t(host.language)}${host.ai ? ` · ${t('IA')}` : ''}</p>
+          </div>
+        </div>
+        <div class="host-card__rate">
+          <span class="mono host-card__price">${host.rate}/min</span>
+          ${host.freeFirst
+            ? `<span class="host-card__free">${t('1er min gratis')}</span>`
+            : `<span class="host-card__free host-card__free--muted">${t('Video')} ${host.videoRate}/min</span>`}
+        </div>
+      </header>
+
+      <p class="host-card__quote">“${esc(host.bio)}”</p>
+
+      <div class="host-card__tags">
+        ${host.topics.map((topic) => `<span class="tag">${t(TOPIC_LABEL[topic] || topic)}</span>`).join('')}
+      </div>
+
+      <footer class="host-card__actions">
+        <button class="btn btn--secondary" type="button" data-chat="${host.id}">
+          <span class="ms" aria-hidden="true">chat_bubble</span>
+          ${t('Chat gratis')}
+        </button>
+        <button class="btn btn--primary" type="button" data-call="${host.id}">
+          <span class="ms" aria-hidden="true">call</span>
+          ${t('Llamar')} · <span class="btn__num">${host.rate}</span>/min
+        </button>
+      </footer>
+    </article>
+  `;
+
+  const renderFeed = () => {
+    const list = state.topic === 'todos'
+      ? HOSTS
+      : HOSTS.filter((h) => h.topics.includes(state.topic));
+
+    els.feed.innerHTML = list.length
+      ? list.map(hostCard).join('')
+      : `<p class="feed-empty">${t('No hay personas en línea con este tema ahora mismo. Prueba otro filtro.')}</p>`;
+
+    $$('.chip', els.filters).forEach((chip) => {
+      const selected = chip.dataset.topic === state.topic;
+      chip.classList.toggle('is-selected', selected);
+      chip.setAttribute('aria-pressed', String(selected));
+    });
+  };
+
+  const historyRow = (entry) => {
+    const host = hostById(entry.hostId);
+    if (!host) return '';
+    const isIn = entry.direction === 'in';
+    const dirIcon = isIn ? 'south_west' : 'north_east';
+    const modeLabel = entry.mode === 'video' ? t('Video') : t('Voz');
+    const amount = entry.amount === 0
+      ? `<span class="call-row__amount">${t('Gratis')}</span>`
+      : `<span class="call-row__amount ${isIn ? 'call-row__amount--in' : ''}">${isIn ? '+' : '−'}${fmtInt(Math.abs(entry.amount))}</span>`;
+
+    return `
+      <article class="call-row">
+        <img class="avatar" src="${host.img}" alt="" loading="lazy">
+        <div class="call-row__body">
+          <h3 class="call-row__name">${esc(host.name)}</h3>
+          <p class="call-row__meta">
+            <span class="ms dir ${isIn ? 'dir--in' : ''}" aria-hidden="true">${dirIcon}</span>
+            ${isIn ? t('Entrante') : t('Saliente')} · ${modeLabel} · ${mmss(entry.seconds)}
+          </p>
+        </div>
+        <div class="call-row__right">
+          ${amount}
+          <span class="call-row__time">${entry.when}</span>
+        </div>
+      </article>
+    `;
+  };
+
+  const renderHistory = () => {
+    const list = state.callFilter === 'todas'
+      ? state.history
+      : state.history.filter((h) => (state.callFilter === 'entrantes' ? h.direction === 'in' : h.direction === 'out'));
+
+    if (!list.length) {
+      els.callList.innerHTML = `<p class="feed-empty">${t('Todavía no hay llamadas en este filtro.')}</p>`;
+    } else {
+      const order = ['Hoy', 'Ayer', 'Esta semana'];
+      const groups = [...new Set(list.map((h) => h.group))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      els.callList.innerHTML = groups.map((group) => `
+        <p class="group-label">${t(group)}</p>
+        ${list.filter((h) => h.group === group).map(historyRow).join('')}
+      `).join('');
+    }
+
+    $$('.segmented__btn', els.callFilters).forEach((btn) => {
+      const selected = btn.dataset.callFilter === state.callFilter;
+      btn.classList.toggle('is-active', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+  };
+
+  const renderStats = () => {
+    const stats = totals();
+    els.statEarned.textContent = fmtInt(stats.earned);
+    els.statSpent.textContent = fmtInt(stats.spent);
+    els.statTime.textContent = humanTime(stats.seconds);
+    els.weekEarnings.textContent = fmtInt(stats.weekCoins);
+    els.weekEarningsSub.textContent = `${Math.round(stats.weekSeconds / 60)} ${t('min como anfitriona')} · ${stats.incoming} ${t('llamadas')}`;
+  };
+
+  const txTitle = (tx) => {
+    if (tx.kind === 'recharge') return `${t('Recarga de')} ${fmtInt(Math.abs(tx.amount))} ${t('monedas')}`;
+    if (tx.kind === 'withdraw') return `${t('Retiro de')} ${fmtDec(Math.abs(tx.amount) / 100)} USDC`;
+    if (tx.kind === 'earning') return t('Ganancia como anfitriona');
+    if (tx.kind === 'call') return tx.hostName ? `${t('Llamada con')} ${tx.hostName}` : tx.title;
+    return tx.title || '';
+  };
+
+  const whenLabel = (when) => when.replace(/^Hoy/, t('Hoy')).replace(/^Ayer/, t('Ayer'));
+
+  const txRow = (tx) => {
+    const meta = {
+      recharge: { icon: 'add', cls: 'tx-row__icon--in' },
+      earning: { icon: 'trending_up', cls: 'tx-row__icon--in' },
+      call: { icon: 'call', cls: 'tx-row__icon--out' },
+      withdraw: { icon: 'north_east', cls: 'tx-row__icon--out' },
+    }[tx.kind] || { icon: 'payments', cls: '' };
+
+    return `
+      <div class="tx-row">
+        <span class="tx-row__icon ${meta.cls}"><span class="ms" aria-hidden="true">${meta.icon}</span></span>
+        <div class="tx-row__body">
+          <span class="tx-row__title">${esc(txTitle(tx))}</span>
+          <span class="tx-row__date">${esc(whenLabel(tx.when))}</span>
+        </div>
+        <span class="tx-row__amount ${tx.amount > 0 ? 'tx-row__amount--in' : ''}">${tx.amount > 0 ? '+' : '−'}${fmtInt(Math.abs(tx.amount))}</span>
+      </div>
+    `;
+  };
+
+  const renderTx = () => {
+    els.txList.innerHTML = state.tx.slice(0, 6).map(txRow).join('');
+  };
+
+  const renderPacks = () => {
+    const html = PACKS.map((pack) => {
+      const selected = pack.coins === state.selectedPack;
+      return `
+        <button class="pack ${selected ? 'is-selected' : ''}" type="button" data-pack="${pack.coins}" aria-pressed="${selected}">
+          ${pack.badge ? `<span class="badge badge--accent pack__badge">${t(pack.badge)}</span>` : ''}
+          <span class="pack__coins">${fmtInt(pack.coins)}</span>
+          <span class="pack__unit">${t('monedas')}</span>
+          <span class="pack__price">$${fmtDec(pack.price)}</span>
+          <span class="pack__unit">${t(pack.note)}</span>
+        </button>
+      `;
+    }).join('');
+
+    if (els.packs) els.packs.innerHTML = html;
+    if (els.packsSheet) els.packsSheet.innerHTML = html;
+
+    const selected = PACKS.find((p) => p.coins === state.selectedPack) || PACKS[1];
+    els.rechargeBtn.textContent = `${t('Recargar')} · $${fmtDec(selected.price)}`;
+    els.rechargeSummary.textContent = `${fmtInt(selected.coins)} ${t('monedas')}`;
+    els.confirmRecharge.textContent = `${t('Pagar')} $${fmtDec(selected.price)}`;
+  };
+
+  const renderPayMethods = () => {
+    $$('.pay-method').forEach((btn) => {
+      const selected = btn.dataset.pay === state.payMethod;
+      btn.classList.toggle('is-selected', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+  };
+
+  const renderProfile = () => {
+    els.profileName.textContent = state.profile.name;
+    els.profileHandle.textContent = `${state.profile.handle} · ${state.profile.city}`;
+    els.profileCalls.textContent = fmtInt(state.profile.calls);
+  };
+
+  const renderPrefs = () => {
+    $$('[data-switch="translation"]').forEach((sw) => sw.setAttribute('aria-checked', String(state.translation)));
+    $$('[data-switch="notifications"]').forEach((sw) => sw.setAttribute('aria-checked', String(state.notifications)));
+    renderHostMode();
+  };
+
+  const renderTheme = () => {
+    $$('[data-theme-value]', els.themePicker).forEach((btn) => {
+      const selected = btn.dataset.themeValue === state.theme;
+      btn.classList.toggle('is-active', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+  };
+
+  const renderLang = () => {
+    $$('[data-lang-value]', els.langPicker).forEach((btn) => {
+      const selected = btn.dataset.langValue === state.lang;
+      btn.classList.toggle('is-active', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+  };
+
+  const renderAll = () => {
+    renderBalance();
+    renderHostMode();
+    renderRates();
+    renderFeed();
+    renderHistory();
+    renderStats();
+    renderTx();
+    renderPacks();
+    renderPayMethods();
+    renderProfile();
+    renderPrefs();
+    renderTheme();
+    renderLang();
+  };
+
+  /* ========================================================================
+     Toast
+     ======================================================================== */
+
+  let toastTimer = null;
+  const toast = (message, messageEn) => {
+    els.toast.textContent = state.lang === 'en' ? (messageEn || I18N_EN[message] || message) : message;
+    els.toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), 2600);
+  };
+
+  /* ========================================================================
+     Navigation
+     ======================================================================== */
+
+  const VIEWS = ['explorar', 'llamadas', 'monedero', 'perfil'];
+
+  const setView = (view, { updateHash = true } = {}) => {
+    if (!VIEWS.includes(view)) view = 'explorar';
+    $$('.view').forEach((section) => section.classList.toggle('is-active', section.dataset.view === view));
+    $$('.nav-item').forEach((btn) => {
+      const active = btn.dataset.nav === view;
+      btn.classList.toggle('is-active', active);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
+    if (updateHash && window.location.hash !== `#${view}`) {
+      history.replaceState(null, '', `#${view}`);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  /* ========================================================================
+     Sheets
+     ======================================================================== */
+
+  const sheetIds = {
+    rates: 'sheetRates',
+    recharge: 'sheetRecharge',
+    withdraw: 'sheetWithdraw',
+    chat: 'sheetChat',
+    summary: 'sheetSummary',
+    profile: 'sheetProfile',
+  };
+
+  let lastFocused = null;
+
+  const anySheetOpen = () => $$('.sheet-root').some((root) => !root.hidden);
+
+  const lockScroll = () => {
+    document.body.classList.toggle('is-locked', anySheetOpen() || call.active);
+  };
+
+  const openSheet = (name) => {
+    const id = sheetIds[name];
+    const root = id && document.getElementById(id);
+    if (!root) return;
+    $$('.sheet-root').forEach((sheet) => { sheet.hidden = true; });
+    lastFocused = document.activeElement;
+    root.hidden = false;
+    lockScroll();
+    const focusable = root.querySelector('button, [href], input, textarea');
+    if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 60);
+  };
+
+  const closeSheet = (root) => {
+    if (!root) return;
+    root.hidden = true;
+    lockScroll();
+    if (lastFocused && typeof lastFocused.focus === 'function') {
+      lastFocused.focus({ preventScroll: true });
+    }
+  };
+
+  const closeAllSheets = () => {
+    $$('.sheet-root').forEach((root) => { root.hidden = true; });
+    lockScroll();
+  };
+
+  /* ========================================================================
+     Call
+     ======================================================================== */
+
+  const call = {
+    active: false,
+    minimized: false,
+    host: null,
+    startedAt: 0,
+    elapsed: 0,
+    billedSeconds: 0,
+    cost: 0,
+    rate: 0,
+    freeSeconds: 0,
+    mode: 'voice',
+    tickId: null,
+    captionId: null,
+    captionIndex: 0,
+    muted: false,
+    speaker: false,
+    video: false,
+  };
+
+  const setCaption = (index) => {
+    if (!call.host) return;
+    const list = call.host.captions || [];
+    if (!list.length) return;
+    const caption = list[index % list.length];
+    els.capOriginal.textContent = caption.orig;
+    const showTranslation = Boolean(caption.tr) && state.translation;
+    els.capTranslated.textContent = caption.tr || '';
+    els.callCaptions.querySelector('.call__cap-tr').hidden = !showTranslation;
+  };
+
+  const updateCallClock = () => {
+    if (!call.active) return;
+    const now = Date.now();
+    call.elapsed = Math.max(0, (now - call.startedAt) / 1000);
+
+    const billable = Math.max(0, call.elapsed - call.freeSeconds);
+    if (billable > call.billedSeconds) {
+      const delta = billable - call.billedSeconds;
+      call.cost += (delta / 60) * call.rate;
+      call.billedSeconds = billable;
+    }
+
+    els.callTimer.textContent = mmss(call.elapsed);
+    els.miniTimer.textContent = mmss(call.elapsed);
+    els.callCost.textContent = fmtOne(call.cost);
+
+    const freeLeft = call.host.freeFirst ? Math.max(0, call.freeSeconds - call.elapsed) : 0;
+    if (freeLeft > 0.5) {
+      els.callFreeNote.hidden = false;
+      els.callFreeNote.textContent = `${t('Gratis')} · ${mmss(freeLeft)}`;
+    } else {
+      els.callFreeNote.hidden = true;
+    }
+  };
+
+  const startCall = (hostId) => {
+    const host = hostById(hostId);
+    if (!host) return;
+
+    if (state.balance <= 0) {
+      toast('Necesitas monedas para llamar', 'You need coins to call');
+      openSheet('recharge');
+      return;
+    }
+
+    closeAllSheets();
+    Object.assign(call, {
+      active: true,
+      minimized: false,
+      host,
+      startedAt: Date.now(),
+      elapsed: 0,
+      billedSeconds: 0,
+      cost: 0,
+      rate: host.rate,
+      freeSeconds: host.freeFirst ? 60 : 0,
+      mode: 'voice',
+      muted: false,
+      speaker: false,
+      video: false,
+      captionIndex: 0,
+    });
+
+    els.callPhoto.src = host.img;
+    els.callPhoto.alt = '';
+    $('#callAvatar').src = host.img;
+    $('#callAvatar').alt = `Foto de ${host.name}`;
+    $('#miniPhoto').src = host.img;
+    $('#miniName').textContent = host.name;
+    els.callName.textContent = host.name;
+    els.callMeta.textContent = `${t(host.country)} · ${t(host.language)}${host.ai ? ` → ${t('Español')}` : ''}`;
+    els.callAiBadge.hidden = !host.ai;
+    els.callRateBadge.textContent = `${host.rate}/min`;
+    els.callCost.textContent = '0,0';
+    els.callFreeNote.hidden = !host.freeFirst;
+    if (host.freeFirst) els.callFreeNote.textContent = `${t('Gratis')} · 01:00`;
+
+    els.btnMute.setAttribute('aria-pressed', 'false');
+    els.btnMute.querySelector('.ms').textContent = 'mic';
+    els.btnSpeaker.setAttribute('aria-pressed', 'false');
+    els.btnSpeaker.querySelector('.ms').textContent = 'volume_up';
+    els.btnVideo.setAttribute('aria-pressed', 'false');
+    els.btnVideo.querySelector('.ms').textContent = 'videocam_off';
+
+    setCaption(0);
+    call.captionIndex = 1;
+
+    els.callScreen.hidden = false;
+    els.miniCall.hidden = true;
+    lockScroll();
+
+    clearInterval(call.tickId);
+    clearInterval(call.captionId);
+    call.tickId = setInterval(updateCallClock, 500);
+    call.captionId = setInterval(() => {
+      if (!call.active) return;
+      setCaption(call.captionIndex);
+      call.captionIndex += 1;
+    }, 6500);
+    updateCallClock();
+  };
+
+  const endCall = () => {
+    if (!call.active) return;
+    clearInterval(call.tickId);
+    clearInterval(call.captionId);
+    call.tickId = null;
+    call.captionId = null;
+
+    const host = call.host;
+    const elapsed = Math.max(0, Math.round(call.elapsed));
+    const cost = Math.min(Math.round(call.cost), state.balance);
+
+    state.balance -= cost;
+    state.profile.calls += 1;
+
+    const entry = {
+      id: uid(),
+      hostId: host.id,
+      direction: 'out',
+      mode: call.video ? 'video' : 'voice',
+      seconds: elapsed,
+      amount: -cost,
+      group: 'Hoy',
+      when: 'Ahora',
+    };
+    state.history.unshift(entry);
+
+    if (cost > 0) {
+      state.tx.unshift({
+        id: uid(),
+        kind: 'call',
+        title: `Llamada con ${host.name}`,
+        hostName: host.name,
+        when: 'Ahora',
+        amount: -cost,
+      });
+    }
+
+    save();
+
+    call.active = false;
+    call.minimized = false;
+    els.callScreen.hidden = true;
+    els.miniCall.hidden = true;
+    lockScroll();
+
+    $('#summarySub').textContent = `${t('Con')} ${host.name}`;
+    $('#summaryDuration').textContent = mmss(elapsed);
+    $('#summaryCost').textContent = `${fmtInt(cost)} ${t('monedas')}`;
+    $('#summaryBalance').textContent = fmtInt(state.balance);
+
+    let note = `${t('Se descontaron')} ${fmtInt(cost)} ${t('monedas')} ${t('de tu saldo.')}`;
+    if (cost === 0 && host.freeFirst) note = t('Aprovechaste tu primer minuto gratis.');
+    else if (cost === 0) note = t('No se descontaron monedas en esta llamada.');
+    $('#summaryNote').textContent = note;
+
+    renderAll();
+    openSheet('summary');
+  };
+
+  const minimizeCall = () => {
+    if (!call.active) return;
+    call.minimized = true;
+    els.callScreen.hidden = true;
+    els.miniCall.hidden = false;
+    lockScroll();
+  };
+
+  const restoreCall = () => {
+    if (!call.active) return;
+    call.minimized = false;
+    els.miniCall.hidden = true;
+    els.callScreen.hidden = false;
+    lockScroll();
+  };
+
+  const toggleCallControl = (kind) => {
+    if (!call.active) return;
+    if (kind === 'mute') {
+      call.muted = !call.muted;
+      els.btnMute.setAttribute('aria-pressed', String(call.muted));
+      els.btnMute.querySelector('.ms').textContent = call.muted ? 'mic_off' : 'mic';
+      toast(call.muted ? 'Micrófono silenciado' : 'Micrófono activo', call.muted ? 'Microphone muted' : 'Microphone on');
+    }
+    if (kind === 'speaker') {
+      call.speaker = !call.speaker;
+      els.btnSpeaker.setAttribute('aria-pressed', String(call.speaker));
+      els.btnSpeaker.querySelector('.ms').textContent = call.speaker ? 'volume_off' : 'volume_up';
+      toast(call.speaker ? 'Altavoz desactivado' : 'Altavoz activo', call.speaker ? 'Speaker off' : 'Speaker on');
+    }
+    if (kind === 'video') {
+      call.video = !call.video;
+      call.mode = call.video ? 'video' : 'voice';
+      call.rate = call.video ? call.host.videoRate : call.host.rate;
+      els.btnVideo.setAttribute('aria-pressed', String(call.video));
+      els.btnVideo.querySelector('.ms').textContent = call.video ? 'videocam' : 'videocam_off';
+      els.callRateBadge.textContent = `${call.rate}/min`;
+      toast(
+        call.video ? `Video activado · ${call.rate}/min` : `Video desactivado · ${call.rate}/min`,
+        call.video ? `Video on · ${call.rate}/min` : `Video off · ${call.rate}/min`,
+      );
+    }
+  };
+
+  /* ========================================================================
+     Chat
+     ======================================================================== */
+
+  const chatState = {
+    host: null,
+    messages: [],
+    replyIndex: 0,
+  };
+
+  const bubble = (message) => {
+    const isHost = message.from === 'host';
+    const showTr = isHost && message.tr && state.translation;
+    return `
+      <div class="bubble ${isHost ? 'bubble--host' : 'bubble--me'}">
+        <span>${esc(message.text)}</span>
+        ${showTr ? `<span class="bubble__tr"><span class="ms" aria-hidden="true">translate</span>${esc(message.tr)}</span>` : ''}
+      </div>
+    `;
+  };
+
+  const renderChat = () => {
+    els.chatMessages.innerHTML = chatState.messages.map(bubble).join('');
+    els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+  };
+
+  const openChat = (hostId) => {
+    const host = hostById(hostId);
+    if (!host) return;
+    chatState.host = host;
+    chatState.replyIndex = 0;
+    chatState.messages = [{ from: 'host', text: host.chat.greeting.orig, tr: host.chat.greeting.tr }];
+
+    els.chatAvatar.src = host.img;
+    els.chatAvatar.alt = `Foto de ${host.name}`;
+    els.chatTitle.textContent = host.name;
+    els.chatQuick.innerHTML = host.chat.quick.map((q) => `<button class="chip chip--sm" type="button" data-quick="${esc(q)}">${esc(q)}</button>`).join('');
+    els.chatInput.value = '';
+    renderChat();
+    openSheet('chat');
+  };
+
+  const sendChat = (text) => {
+    const value = String(text || '').trim();
+    if (!value || !chatState.host) return;
+    chatState.messages.push({ from: 'me', text: value });
+    renderChat();
+
+    const host = chatState.host;
+    els.chatMessages.insertAdjacentHTML('beforeend', '<div class="bubble bubble--host bubble--typing" id="chatTyping"><span></span><span></span><span></span></div>');
+    els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+
+    setTimeout(() => {
+      const typing = $('#chatTyping');
+      if (typing) typing.remove();
+      const reply = host.chat.replies[chatState.replyIndex % host.chat.replies.length];
+      chatState.replyIndex += 1;
+      chatState.messages.push({ from: 'host', text: reply.orig, tr: reply.tr });
+      renderChat();
+    }, 900);
+  };
+
+  /* ========================================================================
+     Recharge / withdraw
+     ======================================================================== */
+
+  const updateWithdrawPreview = () => {
+    if (!els.withdrawAmount) return;
+    const value = Number(els.withdrawAmount.value || 0);
+    const safe = Number.isFinite(value) ? Math.max(0, value) : 0;
+    els.withdrawSummary.textContent = `${fmtDec(safe / 100)} USDC`;
+    els.confirmWithdraw.textContent = `${t('Retirar')} · ${fmtDec(safe / 100)} USDC`;
+    els.confirmWithdraw.disabled = safe < 100 || safe > state.balance;
+  };
+
+  const validateWithdraw = (showError = true) => {
+    const value = Number(els.withdrawAmount.value || 0);
+    let message = '';
+    if (state.lang === 'en') {
+      if (!value || value < 100) message = 'The minimum withdrawal is 100 coins.';
+      else if (value > state.balance) message = `You only have ${fmtInt(state.balance)} coins available.`;
+    } else if (!value || value < 100) message = 'El mínimo para retirar es 100 monedas.';
+    else if (value > state.balance) message = `Solo tienes ${fmtInt(state.balance)} monedas disponibles.`;
+    els.withdrawError.textContent = message;
+    els.withdrawError.hidden = !message || !showError;
+    return !message;
+  };
+
+  const openWithdraw = () => {
+    els.withdrawAmount.value = Math.min(100, state.balance) || 100;
+    els.withdrawError.hidden = true;
+    updateWithdrawPreview();
+    openSheet('withdraw');
+  };
+
+  const confirmRecharge = () => {
+    const pack = PACKS.find((p) => p.coins === state.selectedPack) || PACKS[1];
+    if (els.confirmRecharge.disabled) return;
+    els.confirmRecharge.disabled = true;
+    const previous = els.confirmRecharge.textContent;
+    els.confirmRecharge.textContent = t('Procesando…');
+
+    setTimeout(() => {
+      state.balance += pack.coins;
+      state.tx.unshift({
+        id: uid(),
+        kind: 'recharge',
+        title: `Recarga de ${fmtInt(pack.coins)} monedas`,
+        when: 'Ahora',
+        amount: pack.coins,
+      });
+      save();
+      renderBalance();
+      renderTx();
+      els.confirmRecharge.disabled = false;
+      els.confirmRecharge.textContent = previous;
+      closeAllSheets();
+      toast(`Recarga lista · +${fmtInt(pack.coins)} monedas`, `Top-up complete · +${fmtInt(pack.coins)} coins`);
+    }, 850);
+  };
+
+  const confirmWithdraw = () => {
+    if (!validateWithdraw(true)) return;
+    const value = Math.round(Number(els.withdrawAmount.value));
+    const usdc = fmtDec(value / 100);
+
+    state.balance -= value;
+    state.tx.unshift({
+      id: uid(),
+      kind: 'withdraw',
+      title: `Retiro de ${usdc} USDC`,
+      when: 'Ahora',
+      amount: -value,
+    });
+    save();
+    renderBalance();
+    renderTx();
+    els.withdrawAmount.value = 100;
+    updateWithdrawPreview();
+    closeAllSheets();
+    toast(`Retiro enviado · ${usdc} USDC a tu wallet`, `Withdrawal sent · ${usdc} USDC to your wallet`);
+  };
+
+  /* ========================================================================
+     Theme
+     ======================================================================== */
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const applyTheme = () => {
+    const resolved = state.theme === 'system' ? (media.matches ? 'dark' : 'light') : state.theme;
+    document.documentElement.dataset.theme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#11131B' : '#FAF8FF');
+    renderTheme();
+  };
+
+  media.addEventListener('change', () => {
+    if (state.theme === 'system') applyTheme();
+  });
+
+  const applyLang = () => {
+    document.documentElement.lang = state.lang;
+    document.title = state.lang === 'en' ? 'Parla — Explore hosts' : 'Parla — Explorar anfitriones';
+    buildFormatters();
+    renderAll();
+    els.chatInput.placeholder = t('Escribe un mensaje…');
+    translateStatic();
+  };
+
+  /* ========================================================================
+     Events
+     ======================================================================== */
+
+  const setHostMode = (on) => {
+    state.hostMode = on;
+    save();
+    renderHostMode();
+    toast(
+      on ? 'Modo anfitrión activo · recibes llamadas' : 'Modo oyente · no recibes llamadas',
+      on ? 'Host mode on · you are receiving calls' : 'Listener mode · you are not receiving calls',
+    );
+  };
+
+  els.hostToggle.addEventListener('click', () => setHostMode(!state.hostMode));
+
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-go],[data-nav],[data-open],[data-close-sheet],[data-toast],[data-topic],[data-call-filter],[data-call],[data-chat],[data-pack],[data-pay],[data-step],[data-amount],[data-theme-value],[data-lang-value],[data-switch],[data-action],[data-quick]');
+    if (!target) return;
+
+    if (target.dataset.action === 'enable-host') { setHostMode(true); return; }
+    if (target.dataset.toast) { toast(target.dataset.toast, 'Terms & privacy available at parla.app'); return; }
+
+    if (target.dataset.go) { setView(target.dataset.go); return; }
+    if (target.dataset.nav) { setView(target.dataset.nav); return; }
+
+    if (target.dataset.open) {
+      const name = target.dataset.open;
+      if (name === 'withdraw') openWithdraw();
+      else if (name === 'recharge') openSheet('recharge');
+      else if (name === 'profile') {
+        $('#editName').value = state.profile.name;
+        $('#editCity').value = state.profile.city;
+        $('#editBio').value = state.profile.bio;
+        $('#bioCount').textContent = state.profile.bio.length;
+        openSheet('profile');
+      } else openSheet(name);
+      return;
+    }
+
+    if (target.hasAttribute('data-close-sheet')) {
+      closeSheet(target.closest('.sheet-root'));
+      return;
+    }
+
+    if (target.dataset.topic) {
+      state.topic = target.dataset.topic;
+      save();
+      renderFeed();
+      return;
+    }
+
+    if (target.dataset.callFilter) {
+      state.callFilter = target.dataset.callFilter;
+      save();
+      renderHistory();
+      return;
+    }
+
+    if (target.dataset.call) { startCall(target.dataset.call); return; }
+    if (target.dataset.chat) { openChat(target.dataset.chat); return; }
+
+    if (target.dataset.pack) {
+      state.selectedPack = Number(target.dataset.pack);
+      save();
+      renderPacks();
+      return;
+    }
+
+    if (target.dataset.pay) {
+      state.payMethod = target.dataset.pay;
+      save();
+      renderPayMethods();
+      return;
+    }
+
+    if (target.dataset.step) {
+      const key = target.dataset.step === 'voice' ? 'voiceRate' : 'videoRate';
+      const next = Math.min(100, Math.max(5, state[key] + Number(target.dataset.delta)));
+      state[key] = next;
+      save();
+      renderRates();
+      return;
+    }
+
+    if (target.dataset.amount) {
+      const value = target.dataset.amount === 'max'
+        ? state.balance
+        : Number(target.dataset.amount);
+      els.withdrawAmount.value = value;
+      updateWithdrawPreview();
+      validateWithdraw(true);
+      return;
+    }
+
+    if (target.dataset.themeValue) {
+      state.theme = target.dataset.themeValue;
+      save();
+      applyTheme();
+      return;
+    }
+
+    if (target.dataset.langValue) {
+      state.lang = target.dataset.langValue;
+      save();
+      applyLang();
+      return;
+    }
+
+    if (target.dataset.switch) {
+      const key = target.dataset.switch;
+      state[key] = !state[key];
+      save();
+      renderPrefs();
+      toast(
+        state[key] ? 'Preferencia activada' : 'Preferencia desactivada',
+        state[key] ? 'Preference on' : 'Preference off',
+      );
+      return;
+    }
+
+    if (target.dataset.quick) {
+      sendChat(target.dataset.quick);
+    }
+  });
+
+  // Nav buttons use data-nav, handled above. Bottom nav clicks also re-render? not needed.
+
+  els.withdrawAmount.addEventListener('input', () => {
+    updateWithdrawPreview();
+    validateWithdraw(Number(els.withdrawAmount.value) > state.balance);
+  });
+
+  els.confirmWithdraw.addEventListener('click', confirmWithdraw);
+  els.confirmRecharge.addEventListener('click', confirmRecharge);
+
+  $('#saveProfile').addEventListener('click', () => {
+    const name = $('#editName').value.trim() || 'Elena Vargas';
+    const city = $('#editCity').value.trim() || 'Ciudad de México';
+    state.profile.name = name;
+    state.profile.city = city;
+    state.profile.bio = $('#editBio').value.trim();
+    save();
+    renderProfile();
+    closeAllSheets();
+    toast('Perfil actualizado', 'Profile updated');
+  });
+
+  $('#editBio').addEventListener('input', (event) => {
+    $('#bioCount').textContent = event.target.value.length;
+  });
+
+  $('#copyAddress').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('0x7f3a5b8c1d9e4f2a6b7c8d9e0f1a2b3c4d5e9c2e');
+      toast('Dirección copiada', 'Address copied');
+    } catch (err) {
+      toast('0x7f3a…9c2e');
+    }
+  });
+
+  els.chatForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = els.chatInput.value;
+    els.chatInput.value = '';
+    sendChat(value);
+  });
+
+  els.btnMute.addEventListener('click', () => toggleCallControl('mute'));
+  els.btnSpeaker.addEventListener('click', () => toggleCallControl('speaker'));
+  els.btnVideo.addEventListener('click', () => toggleCallControl('video'));
+  els.btnEnd.addEventListener('click', endCall);
+  $('#callMinimize').addEventListener('click', minimizeCall);
+  $('#miniReturn').addEventListener('click', restoreCall);
+  $('#miniEnd').addEventListener('click', endCall);
+
+  $('#callAgain').addEventListener('click', () => {
+    const host = call.host;
+    closeAllSheets();
+    if (host) startCall(host.id);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = $$('.sheet-root').find((root) => !root.hidden);
+    if (open) {
+      closeSheet(open);
+    } else if (call.active && !call.minimized) {
+      minimizeCall();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    setView(window.location.hash.replace('#', ''), { updateHash: false });
+  });
+
+  /* ========================================================================
+     Init
+     ======================================================================== */
+
+  applyTheme();
+  applyLang();
+  setView(window.location.hash.replace('#', '') || 'explorar', { updateHash: false });
+  if (!window.location.hash) history.replaceState(null, '', '#explorar');
+})();

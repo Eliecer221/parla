@@ -40,6 +40,10 @@ Open `app.html?p2ptest=1#p2p` in two tabs/windows: canvas-generated media instea
 
 La señalización usa el broker público de PeerJS (`0.peerjs.com`), así que crear y unirse a salas funciona entre redes distintas con solo el código. La negociación usa la configuración por defecto de `assets/js/vendor/peerjs.min.js`: STUN de Google más los TURN gratuitos de PeerJS (`turn:eu-0.turn.peerjs.com`, `turn:us-0.turn.peerjs.com`, usuario `peerjs`). No hay TURN propio: si ese relay se satura o la red bloquea UDP, la llamada puede no cerrar ICE. Por eso `p2p.js` arma un temporizador de 25 s (`armConnectTimeout`) y, si no llega el stream remoto, muestra `connectFail` y vuelve al lobby en vez de quedarse en "Conectando…". Probar siempre con dos redes reales o una VPN antes de dar por bueno un cambio de llamadas.
 
+## Billetera y sesión
+
+`connectWallet(address)` guarda `state.wallet` y `state.entered` en `localStorage`, así que la pantalla de acceso (`openAccess`) solo aparece la primera vez; al recargar o reabrir la PWA la sesión sigue activa. Si existe `window.ethereum` (extensión o navegador de MetaMask) se muestran `#accessMetaMask` y `#sheetMetaMask`: `connectMetaMask` pide `eth_requestAccounts`, valida la dirección con `ADDR_RE` y llama a `connectWallet`; sin proveedor los botones quedan ocultos y el campo de pegar la dirección sigue funcionando. `accountsChanged` mantiene la dirección sincronizada. No hay firma ni transacción: solo se lee la cuenta. En llamadas P2P, `p2p.js` pide un wake lock (`holdScreen`) al conectar para que la pantalla no se apague y lo libera en `cleanup`.
+
 ## Conventions
 
 - Spanish copy is source of truth in `app.html`; English lives in the `I18N` map in `assets/js/app.js` and `data-en` attributes on the landing page.

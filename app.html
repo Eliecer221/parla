@@ -844,6 +844,10 @@
           <span class="ms" aria-hidden="true">info</span>
           Solo para recibir. No pedimos firma, ni gas, ni clave privada.
         </div>
+        <button class="btn btn--secondary btn--block" type="button" id="sheetMetaMask" hidden>
+          <span class="ms" aria-hidden="true">account_balance_wallet</span>
+          <span>Conectar con MetaMask</span>
+        </button>
         <button class="btn btn--primary btn--block" type="button" id="saveWallet">Conectar dirección</button>
       </div>
     </div>
@@ -976,6 +980,11 @@
           <h1 class="headline-md">Entra con tu dirección Polygon</h1>
           <p class="body-md muted">Sin correo ni registro previo. Coloca tu billetera Polygon para cobrar tus ganancias en USDC.</p>
         </div>
+        <button class="btn btn--secondary btn--block" type="button" id="accessMetaMask" hidden>
+          <span class="ms" aria-hidden="true">account_balance_wallet</span>
+          <span>Conectar con MetaMask</span>
+        </button>
+        <p class="label-sm muted" id="accessOr" hidden>o pega tu dirección</p>
         <label class="field-label" for="accessWallet">Tu dirección Polygon (USDC)</label>
         <div class="field">
           <input class="field__input mono" id="accessWallet" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x…" maxlength="42">
@@ -995,10 +1004,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-<script src="assets/js/promos.js?v=114"></script>
+<script src="assets/js/promos.js?v=115"></script>
 <script src="assets/js/vendor/peerjs.min.js"></script>
-<script src="assets/js/app.js?v=114"></script>
-<script src="assets/js/p2p.js?v=114"></script>
+<script src="assets/js/app.js?v=115"></script>
+<script src="assets/js/p2p.js?v=115"></script>
 <script>
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

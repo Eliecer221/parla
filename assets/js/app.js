@@ -463,6 +463,8 @@
     'Oscuro': 'Dark',
     'Sistema': 'System',
     'Wallet USDC': 'USDC wallet',
+    'Conectar con MetaMask': 'Connect with MetaMask',
+    'o pega tu dirección': 'or paste your address',
     'Conectada': 'Connected',
     'Parla · v1.0 · Solo mayores de 18': 'Parla · v1.0 · 18+ only',
     'Términos y privacidad': 'Terms & privacy',
@@ -569,6 +571,9 @@
     editPhotoClear: $('#editPhotoClear'),
     accessScreen: $('#accessScreen'),
     accessForm: $('#accessForm'),
+    accessMetaMask: $('#accessMetaMask'),
+    accessOr: $('#accessOr'),
+    sheetMetaMask: $('#sheetMetaMask'),
     accessWallet: $('#accessWallet'),
     accessError: $('#accessError'),
     accessSkip: $('#accessSkip'),
@@ -1048,13 +1053,13 @@
         title: en ? 'Getting started' : 'Cómo empezar',
         steps: en
           ? [
-            'Complete your profile: name, city and the languages you speak. Connect your Polygon address to get paid.',
+            'Complete your profile: name, city and the languages you speak. Connect your Polygon address to get paid, or tap Connect with MetaMask if you have the wallet installed; Parla remembers it on this device.',
             'Turn on the Earnings switch in the header so you show up online and receive calls.',
             'Set your voice and video rates in Profile → Your rates.',
             'Share your invite link: you and your friend both get 60 coins.',
           ]
           : [
-            'Completa tu perfil: nombre, ciudad y los idiomas que hablas. Conecta tu dirección Polygon para cobrar.',
+            'Completa tu perfil: nombre, ciudad y los idiomas que hablas. Conecta tu dirección Polygon para cobrar o toca Conectar con MetaMask si tienes la billetera instalada; Parla la recuerda en este dispositivo.',
             'Activa el interruptor Cobrar en la cabecera para aparecer en línea y recibir llamadas.',
             'Ajusta tus tarifas de voz y video en Perfil → Tus tarifas.',
             'Comparte tu enlace de invitación: tú y tu amigo reciben 60 monedas.',
@@ -1439,6 +1444,40 @@
     save();
     renderAll();
     return isAdmin();
+  };
+
+  const walletProvider = () => (typeof window.ethereum !== 'undefined' ? window.ethereum : null);
+
+  const connectMetaMask = async (source) => {
+    const provider = walletProvider();
+    if (!provider) return;
+    const trigger = source === 'access' ? els.accessMetaMask : els.sheetMetaMask;
+    if (trigger) trigger.disabled = true;
+    try {
+      const accounts = await provider.request({ method: 'eth_requestAccounts' });
+      const address = String((Array.isArray(accounts) && accounts[0]) || '');
+      if (!ADDR_RE.test(address)) throw new Error('unusable-address');
+      const admin = connectWallet(address);
+      closeAccess();
+      closeAllSheets();
+      toast(
+        admin ? 'Cuenta administrativa verificada' : 'MetaMask conectada · tu sesión queda guardada',
+        admin ? 'Admin account verified' : 'MetaMask connected · your session is saved',
+      );
+      if (source === 'access') setView(admin ? 'admin' : 'explorar');
+    } catch (err) {
+      const rejected = err && (err.code === 4001 || err.code === 'ACTION_REJECTED');
+      toast(
+        rejected
+          ? 'Cancelaste la conexión en MetaMask.'
+          : 'No pudimos leer tu cuenta de MetaMask. Pega la dirección a mano.',
+        rejected
+          ? 'You cancelled the connection in MetaMask.'
+          : 'We could not read your MetaMask account. Paste the address instead.',
+      );
+    } finally {
+      if (trigger) trigger.disabled = false;
+    }
   };
 
   const openAccess = () => {
@@ -2165,6 +2204,10 @@
     els.accessError.hidden = true;
   });
 
+  [['accessMetaMask', 'access'], ['sheetMetaMask', 'sheet']].forEach(([key, source]) => {
+    if (els[key]) els[key].addEventListener('click', () => connectMetaMask(source));
+  });
+
   els.accessSkip.addEventListener('click', () => {
     state.entered = true;
     save();
@@ -2361,6 +2404,20 @@
     commissionOf,
     toast: (es, en) => toast(es, en),
   };
+
+  const provider = walletProvider();
+  if (provider) {
+    [els.accessMetaMask, els.accessOr, els.sheetMetaMask].forEach((el) => { if (el) el.hidden = false; });
+    if (typeof provider.on === 'function') {
+      provider.on('accountsChanged', (accounts) => {
+        const address = String((Array.isArray(accounts) && accounts[0]) || '');
+        if (!state.wallet || !ADDR_RE.test(address)) return;
+        if (address.toLowerCase() === state.wallet.toLowerCase()) return;
+        connectWallet(address);
+        toast('Cuenta de MetaMask actualizada', 'MetaMask account updated');
+      });
+    }
+  }
 
   applyTheme();
   applyLang();

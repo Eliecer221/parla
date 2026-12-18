@@ -116,6 +116,7 @@
   let role = null;
   let billedMinutes = 0;
   let connectTimer = null;
+  let wakeLock = null;
 
   const randomCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
 
@@ -203,6 +204,22 @@
     refreshBalance();
   };
 
+  const holdScreen = async () => {
+    if (!('wakeLock' in navigator) || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (err) {
+      wakeLock = null;
+    }
+  };
+
+  const releaseScreen = () => {
+    if (!wakeLock) return;
+    try { wakeLock.release(); } catch (err) { /* already released */ }
+    wakeLock = null;
+  };
+
   const clearConnectTimeout = () => {
     clearTimeout(connectTimer);
     connectTimer = null;
@@ -221,6 +238,7 @@
   const cleanup = () => {
     stopTimer();
     clearConnectTimeout();
+    releaseScreen();
     if (call) {
       try { call.close(); } catch (err) { /* already closed */ }
       call = null;
@@ -304,6 +322,7 @@
     updateBilling();
     setStatus(t('connected').replace('{m}', Math.round(freeWindow() / 60)));
     startTimer();
+    holdScreen();
     const play = remoteVideo.play();
     if (play && typeof play.catch === 'function') play.catch(() => {});
   };

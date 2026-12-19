@@ -119,6 +119,21 @@
       .catch(() => null);
   };
 
+  // Confirms the saved URL and key really reach the table, so a typo or a
+  // missing schema is reported instead of a silent "connected".
+  const check = () => {
+    if (!enabled()) return Promise.resolve({ ok: false, reason: 'empty' });
+    const { url, table } = config();
+    return fetch(`${url}/rest/v1/${table}?select=id&limit=1`, { headers: headers() })
+      .then((res) => {
+        if (res.ok) return { ok: true, reason: 'ok', status: res.status };
+        if (res.status === 401 || res.status === 403) return { ok: false, reason: 'auth', status: res.status };
+        if (res.status === 404) return { ok: false, reason: 'missing', status: res.status };
+        return { ok: false, reason: 'error', status: res.status };
+      })
+      .catch(() => ({ ok: false, reason: 'network' }));
+  };
+
   // Accepts the project URL, a bare project ref, or the dashboard page URL and
   // always stores the https://<ref>.supabase.co form the REST calls need.
   const normalizeUrl = (value) => {
@@ -133,10 +148,22 @@
     return url.replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
   };
 
+  // The examples in the docs (tuproyecto, xxxx) and an ellipsis in the key mean
+  // the link was copied without filling it in, so it is refused instead of
+  // leaving every device pointed at a host that does not exist.
+  const looksPlaceholder = (url, key) => {
+    const host = url.replace(/^https?:\/\//i, '').split('/')[0].toLowerCase();
+    const label = host.split('.')[0];
+    return ['tuproyecto', 'yourproject', 'xxxx', 'xxxxxx', 'ref', 'proyecto'].includes(label)
+      || /\.\.\.|…/.test(key);
+  };
+
   const setConfig = (url, key) => {
-    write(CONFIG_KEY, { url: normalizeUrl(url), key: String(key || '').trim() });
+    const next = { url: normalizeUrl(url), key: String(key || '').trim() };
+    if (next.url && next.key && looksPlaceholder(next.url, next.key)) return false;
+    write(CONFIG_KEY, next);
     return enabled();
   };
 
-  window.ParlaVisits = { record, local, fetchRemote, setConfig, config, enabled, deviceId };
+  window.ParlaVisits = { record, local, fetchRemote, setConfig, config, enabled, deviceId, check };
 })();

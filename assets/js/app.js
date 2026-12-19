@@ -2524,11 +2524,15 @@
       const key = els.adminBody.querySelector('#visitsKey');
       if (!url || !key || !window.ParlaVisits) return;
       const ok = window.ParlaVisits.setConfig(url.value, key.value);
-      toast(
-        ok ? 'Base de datos conectada' : 'Faltan la URL o la clave',
-        ok ? 'Database connected' : 'URL or key missing',
-      );
-      if (ok) recordVisit();
+      if (!ok) {
+        toast(
+          'Revisa la URL y la clave: no pueden ser las de ejemplo ni quedar vacías.',
+          'Check the URL and key: they cannot be the example ones or empty.',
+        );
+        return;
+      }
+      recordVisit();
+      checkDb().then((result) => { if (result && result.ok) renderVisitors(); });
       renderAdmin();
       return;
     }
@@ -2722,6 +2726,25 @@
     return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
   };
 
+  const dbCheckCopy = (result) => {
+    if (!result || result.reason === 'empty') return ['Faltan la URL o la clave', 'URL or key missing'];
+    if (result.ok) return ['Base de datos conectada', 'Database connected'];
+    if (result.reason === 'auth') return ['La clave no abre esta base. Copia la clave anon o publishable.', 'That key does not open this database. Copy the anon or publishable key.'];
+    if (result.reason === 'missing') return ['La base responde pero falta la tabla. Corre supabase/schema.sql.', 'The database answers but the table is missing. Run supabase/schema.sql.'];
+    if (result.reason === 'network') return ['No pude llegar a esa URL. Revisa la dirección del proyecto.', 'Could not reach that URL. Check the project address.'];
+    return [`La base respondió ${result.status}. Revisa la URL y la clave.`, `The database answered ${result.status}. Check the URL and key.`];
+  };
+
+  const checkDb = () => {
+    const V = window.ParlaVisits;
+    if (!V || !V.check) return Promise.resolve(null);
+    return V.check().then((result) => {
+      const [es, en] = dbCheckCopy(result);
+      toast(es, en);
+      return result;
+    });
+  };
+
   // The anon key is public by design; it only reaches what RLS allows. The
   // parameters are dropped from the address bar right after they are applied.
   const applyDbLink = () => {
@@ -2738,9 +2761,10 @@
     params.delete('anon');
     const search = params.toString();
     history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`);
-    toast(
-      ok ? 'Base de datos conectada en este dispositivo' : 'El enlace no trae URL y clave válidas',
-      ok ? 'Database connected on this device' : 'The link has no valid URL and key',
+    if (ok) checkDb();
+    else toast(
+      'El enlace trae los valores de ejemplo. Cámbialos por la URL y la clave de tu proyecto.',
+      'The link carries the example values. Replace them with your project URL and key.',
     );
     return ok;
   };

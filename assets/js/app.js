@@ -1374,8 +1374,8 @@
       </div>
 
       <p class="manual-note"><span class="ms" aria-hidden="true">shield</span><span>${en
-        ? 'Prototype: this panel reads what is stored in this browser. It is not real protection; anyone who enters this email or this address sees it. Real control needs a server with roles.'
-        : 'Prototipo: este panel lee lo que hay guardado en este navegador. No es protección real; cualquiera que ponga ese correo o esa dirección lo ve. El control de verdad necesita un servidor con roles.'}</span></p>
+        ? 'No server, no real lock: the panel opens with the admin email or address, and anyone who types them sees it. No real money is at stake, but the data here stays visible. It closes with a real login (Supabase Auth and per-row permissions).'
+        : 'Sin servidor no hay candado real: el panel se abre con el correo o la dirección de administración, y cualquiera que los escriba lo ve. No hay dinero real en juego, pero los datos del panel quedan a la vista. Se cierra con un login de verdad (Supabase Auth y permisos por fila).'}</span></p>
     `;
     renderVisitors();
   };

@@ -626,6 +626,13 @@
     </div>
   </footer>
 
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (!params.has('db') && !params.has('supabase')) return;
+      window.location.replace('app.html?' + params.toString() + (window.location.hash || ''));
+    })();
+  </script>
   <script src="assets/js/landing.js"></script>
 </body>
 </html>

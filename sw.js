@@ -1,4 +1,4 @@
-const VERSION = 'parla-v29';
+const VERSION = 'parla-v30';
 
 const ASSETS = [
   './',

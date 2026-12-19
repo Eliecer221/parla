@@ -1354,6 +1354,14 @@
             ? 'Saving here applies to this browser only. So everyone shares the same tables, put the URL and key in assets/js/config.js.'
             : 'Guardar aquí vale solo para este navegador. Para que todas las personas compartan las mismas tablas, pon la URL y la clave en assets/js/config.js.'}</span></p>
         </div>
+        <div id="adminVisitsLink" hidden>
+          <label class="field-label" for="visitsLink">${en ? 'Setup link' : 'Enlace de configuración'}</label>
+          <div class="field"><input class="field__input" id="visitsLink" type="text" readonly></div>
+          <button class="btn btn--secondary btn--block" type="button" id="visitsLinkCopy">${en ? 'Copy setup link' : 'Copiar enlace de configuración'}</button>
+          <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
+            ? 'Open this link on another device, or in the MetaMask browser, and that device connects to the same database. It carries only the public key.'
+            : 'Abre este enlace en otro dispositivo, o en el navegador de MetaMask, y ese dispositivo se conecta a la misma base. Solo lleva la clave pública.'}</span></p>
+        </div>
         <button class="btn btn--secondary btn--block" type="button" id="adminVisitorsRefresh">${en ? 'Refresh' : 'Actualizar'}</button>
       </div>
 
@@ -1458,6 +1466,10 @@
       : `<div class="manual-row"><span class="label-md muted">${en ? 'No visits recorded yet.' : 'Todavía no hay visitas registradas.'}</span></div>`;
     const setup = els.adminBody.querySelector('#adminVisitorsSetup');
     if (setup) setup.hidden = V.enabled();
+    const linkBlock = els.adminBody.querySelector('#adminVisitsLink');
+    const linkField = els.adminBody.querySelector('#visitsLink');
+    if (linkBlock) linkBlock.hidden = !V.enabled();
+    if (linkField && V.enabled()) linkField.value = dbSetupLink();
     const note = els.adminBody.querySelector('#adminVisitorsNote');
     if (note) {
       note.textContent = remote
@@ -2501,6 +2513,12 @@
       renderVisitors();
       return;
     }
+    if (event.target.closest('#visitsLinkCopy')) {
+      const link = dbSetupLink();
+      if (!link) return;
+      copyText(link).then((ok) => toast(ok ? 'Enlace copiado' : link, ok ? 'Link copied' : link));
+      return;
+    }
     if (event.target.closest('#visitsSave')) {
       const url = els.adminBody.querySelector('#visitsUrl');
       const key = els.adminBody.querySelector('#visitsKey');
@@ -2697,6 +2715,36 @@
 
   const inviteLink = () => `${window.location.origin}${window.location.pathname}?ref=${getInviteCode()}`;
 
+  const dbSetupLink = () => {
+    const cfg = window.ParlaVisits && window.ParlaVisits.config ? window.ParlaVisits.config() : {};
+    if (!cfg.url || !cfg.key) return '';
+    const params = new URLSearchParams({ db: cfg.url, key: cfg.key });
+    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  };
+
+  // The anon key is public by design; it only reaches what RLS allows. The
+  // parameters are dropped from the address bar right after they are applied.
+  const applyDbLink = () => {
+    if (!window.ParlaVisits || !window.ParlaVisits.setConfig) return false;
+    const params = new URLSearchParams(window.location.search);
+    const url = params.get('db') || params.get('supabase') || '';
+    const key = params.get('key') || params.get('dbkey') || params.get('anon') || '';
+    if (!url || !key) return false;
+    const ok = window.ParlaVisits.setConfig(url, key);
+    params.delete('db');
+    params.delete('supabase');
+    params.delete('key');
+    params.delete('dbkey');
+    params.delete('anon');
+    const search = params.toString();
+    history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`);
+    toast(
+      ok ? 'Base de datos conectada en este dispositivo' : 'El enlace no trae URL y clave válidas',
+      ok ? 'Database connected on this device' : 'The link has no valid URL and key',
+    );
+    return ok;
+  };
+
   const copyText = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -2810,6 +2858,7 @@
   if (!window.location.hash) history.replaceState(null, '', '#explorar');
   updateLocalTimes();
   setInterval(updateLocalTimes, 60000);
+  applyDbLink();
   recordVisit();
   claimTransfers();
 })();

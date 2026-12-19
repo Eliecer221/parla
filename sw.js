@@ -1,4 +1,4 @@
-const VERSION = 'parla-v19';
+const VERSION = 'parla-v21';
 
 const ASSETS = [
   './',
@@ -9,6 +9,7 @@ const ASSETS = [
   './assets/css/app.css',
   './assets/css/landing.css',
   './assets/js/promos.js',
+  './assets/js/visits.js',
   './assets/js/app.js',
   './assets/js/p2p.js',
   './assets/js/vendor/peerjs.min.js',

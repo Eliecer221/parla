@@ -1295,6 +1295,28 @@
 
       <div class="manual-card">
         <div class="manual-card__head">
+          <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">person</span></span>
+          <h2 class="title-md">${en ? 'People who connected' : 'Usuarios conectados'}</h2>
+        </div>
+        <div class="manual-facts manual-facts--three">
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums" id="visitorsToday">—</span><span class="label-sm muted">${en ? 'today' : 'hoy'}</span></div>
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums" id="visitorsWeek">—</span><span class="label-sm muted">${en ? '7 days' : '7 días'}</span></div>
+          <div class="manual-fact"><span class="manual-fact__value mono tabular-nums" id="visitorsTotal">—</span><span class="label-sm muted">${en ? 'total' : 'total'}</span></div>
+        </div>
+        <div class="manual-rows" id="adminVisitorsList"></div>
+        <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span id="adminVisitorsNote"></span></p>
+        <div id="adminVisitorsSetup" hidden>
+          <label class="field-label" for="visitsUrl">${en ? 'Supabase URL' : 'URL de Supabase'}</label>
+          <div class="field"><input class="field__input" id="visitsUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
+          <label class="field-label" for="visitsKey">${en ? 'Anon key' : 'Clave anon'}</label>
+          <div class="field"><input class="field__input" id="visitsKey" type="text" placeholder="eyJhbGciOi…" autocomplete="off" spellcheck="false"></div>
+          <button class="btn btn--secondary btn--block" type="button" id="visitsSave">${en ? 'Save database' : 'Guardar base de datos'}</button>
+        </div>
+        <button class="btn btn--secondary btn--block" type="button" id="adminVisitorsRefresh">${en ? 'Refresh' : 'Actualizar'}</button>
+      </div>
+
+      <div class="manual-card">
+        <div class="manual-card__head">
           <span class="manual-card__icon"><span class="ms ms--fill" aria-hidden="true">payments</span></span>
           <h2 class="title-md">${en ? 'Platform result' : 'Resultado de la plataforma'}</h2>
         </div>
@@ -1355,6 +1377,55 @@
         ? 'Prototype: this panel reads what is stored in this browser. It is not real protection; anyone who enters this email or this address sees it. Real control needs a server with roles.'
         : 'Prototipo: este panel lee lo que hay guardado en este navegador. No es protección real; cualquiera que ponga ese correo o esa dirección lo ve. El control de verdad necesita un servidor con roles.'}</span></p>
     `;
+    renderVisitors();
+  };
+
+  const visitorsWhen = (iso) => {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString(state.lang === 'en' ? 'en' : 'es', {
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
+  };
+
+  const renderVisitors = async () => {
+    const list = els.adminBody && els.adminBody.querySelector('#adminVisitorsList');
+    if (!list) return;
+    const en = state.lang === 'en';
+    const V = window.ParlaVisits;
+    if (!V) {
+      list.innerHTML = `<div class="manual-row"><span class="label-md muted">${en ? 'Not available.' : 'No disponible.'}</span></div>`;
+      return;
+    }
+    const remote = await V.fetchRemote();
+    const rows = (remote || V.local()).slice(0, 40);
+    const now = Date.now();
+    const since = (ms) => rows.filter((row) => now - new Date(row.at).getTime() <= ms).length;
+    const put = (id, value) => {
+      const el = els.adminBody.querySelector(id);
+      if (el) el.textContent = value;
+    };
+    put('#visitorsToday', fmtInt(since(86400000)));
+    put('#visitorsWeek', fmtInt(since(7 * 86400000)));
+    put('#visitorsTotal', fmtInt(rows.length));
+    list.innerHTML = rows.length
+      ? rows.map((row) => `<div class="manual-row">
+          <span class="label-md">${esc(row.device || (en ? 'Unknown device' : 'Dispositivo desconocido'))}${row.wallet ? ` · <span class="mono">${esc(shortAddr(row.wallet))}</span>` : ''}</span>
+          <span class="label-sm muted tabular-nums">${esc(visitorsWhen(row.at))}</span>
+        </div>`).join('')
+      : `<div class="manual-row"><span class="label-md muted">${en ? 'No visits recorded yet.' : 'Todavía no hay visitas registradas.'}</span></div>`;
+    const setup = els.adminBody.querySelector('#adminVisitorsSetup');
+    if (setup) setup.hidden = V.enabled();
+    const note = els.adminBody.querySelector('#adminVisitorsNote');
+    if (note) {
+      note.textContent = remote
+        ? (en
+          ? 'Shared database: every device that opens Parla is listed here. Stores language, device, time zone and wallet, never an IP or a name.'
+          : 'Base de datos compartida: aquí aparece cada dispositivo que abre Parla. Guarda idioma, dispositivo, zona horaria y wallet, nunca IP ni nombre.')
+        : (en
+          ? 'Only this device: with no shared database the panel cannot see other people. Paste a Supabase URL and anon key to collect them all.'
+          : 'Solo este dispositivo: sin una base de datos compartida el panel no ve a otras personas. Pega la URL y la clave anon de Supabase para reunirlas todas.');
+    }
   };
 
   const renderAll = () => {
@@ -1452,11 +1523,21 @@
   const commissionPct = () => Math.min(50, Math.max(0, Number(state.adminFee) || 0));
   const commissionOf = (coins) => Math.round((coins * commissionPct()) / 100);
 
+  const recordVisit = () => {
+    if (!window.ParlaVisits) return;
+    window.ParlaVisits.record({
+      lang: state.lang,
+      wallet: state.wallet,
+      view: window.location.hash.replace('#', '') || 'explorar',
+    });
+  };
+
   const connectWallet = (value) => {
     state.wallet = value;
     state.entered = true;
     save();
     renderAll();
+    recordVisit();
     return isAdmin();
   };
 
@@ -2190,6 +2271,24 @@
         .catch(() => toast(shortAddr(state.wallet)));
       return;
     }
+    if (event.target.closest('#adminVisitorsRefresh')) {
+      recordVisit();
+      renderVisitors();
+      return;
+    }
+    if (event.target.closest('#visitsSave')) {
+      const url = els.adminBody.querySelector('#visitsUrl');
+      const key = els.adminBody.querySelector('#visitsKey');
+      if (!url || !key || !window.ParlaVisits) return;
+      const ok = window.ParlaVisits.setConfig(url.value, key.value);
+      toast(
+        ok ? 'Base de datos conectada' : 'Faltan la URL o la clave',
+        ok ? 'Database connected' : 'URL or key missing',
+      );
+      if (ok) recordVisit();
+      renderAdmin();
+      return;
+    }
     const btn = event.target.closest('[data-fee]');
     if (!btn) return;
     state.adminFee = Number(btn.dataset.fee) || 0;
@@ -2486,4 +2585,5 @@
   if (!window.location.hash) history.replaceState(null, '', '#explorar');
   updateLocalTimes();
   setInterval(updateLocalTimes, 60000);
+  recordVisit();
 })();

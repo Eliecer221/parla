@@ -524,7 +524,8 @@
     '0 monedas · sin costo': '0 coins · no fee',
     'Revisa la dirección: el envío no se puede deshacer.': 'Check the address: a send cannot be undone.',
     'Se acredita en la cuenta de esa dirección cuando abra Parla.': 'It lands on that account when they open Parla.',
-    'Sin base de datos compartida, el envío queda registrado solo en este dispositivo.': 'With no shared database the send is saved on this device only.',
+    'Sin base de datos compartida el envío queda pendiente y se entrega al activarla.': 'With no shared database the send waits here and goes out once it is on.',
+    'Entregamos': 'Delivered',
     'Monedas a retirar': 'Coins to withdraw',
     'Otra cantidad, a mano': 'Another amount, by hand',
     'Todo': 'All',
@@ -2109,7 +2110,7 @@
 
   const sendNoteCopy = () => (sendShared()
     ? t('Se acredita en la cuenta de esa dirección cuando abra Parla.')
-    : t('Sin base de datos compartida, el envío queda registrado solo en este dispositivo.'));
+    : t('Sin base de datos compartida el envío queda pendiente y se entrega al activarla.'));
 
   const openSend = () => {
     if (!state.wallet) {
@@ -2143,22 +2144,37 @@
     save();
     renderBalance();
     renderTx();
+    const done = (delivered) => {
+      closeAllSheets();
+      if (delivered) {
+        toast(`Enviadas · ${fmtInt(value)} monedas a ${shortAddr(address)}`, `Sent · ${fmtInt(value)} coins to ${shortAddr(address)}`);
+        return;
+      }
+      toast(
+        `Guardadas · ${fmtInt(value)} monedas para ${shortAddr(address)} · salen al activar la base compartida`,
+        `Saved · ${fmtInt(value)} coins for ${shortAddr(address)} · they go out once the shared database is on`,
+      );
+    };
     if (window.ParlaTransfers) {
-      window.ParlaTransfers.send({ from: state.wallet, to: address, coins: value }).then((delivered) => {
-        if (delivered === false) {
-          toast(
-            'No pudimos avisar a la otra persona. El envío quedó en este dispositivo.',
-            'We could not reach the other person. The send stayed on this device.',
-          );
-        }
-      });
+      window.ParlaTransfers.send({ from: state.wallet, to: address, coins: value })
+        .then(done)
+        .catch(() => done(false));
+    } else {
+      done(false);
     }
-    closeAllSheets();
-    toast(`Enviadas · ${fmtInt(value)} monedas a ${shortAddr(address)}`, `Sent · ${fmtInt(value)} coins to ${shortAddr(address)}`);
+  };
+
+  const flushPendingSends = async () => {
+    if (!window.ParlaTransfers || !window.ParlaTransfers.flush) return;
+    const delivered = await window.ParlaTransfers.flush();
+    if (delivered > 0) {
+      toast(`Entregamos ${fmtInt(delivered)} envíos pendientes`, `Delivered ${fmtInt(delivered)} pending sends`);
+    }
   };
 
   const claimTransfers = async () => {
     if (!sendShared() || !state.wallet) return;
+    await flushPendingSends();
     const rows = await window.ParlaTransfers.incoming(state.wallet);
     if (!rows || !rows.length) return;
     const claimed = new Set(Array.isArray(state.claimed) ? state.claimed : []);

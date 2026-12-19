@@ -26,6 +26,8 @@ Los `<script>` de `app.html` llevan `?v=NNN`: súbelo en cada despliegue o los n
 
 El monedero permite enviar monedas a otra persona con su dirección Polygon (botón "Enviar monedas"): descuenta el saldo, registra un movimiento `transfer` y, si hay base de datos compartida, inserta la fila en `transfers` con PostgREST (`assets/js/transfers.js`, `window.ParlaTransfers.send/incoming`). Al abrir la app con una wallet conectada se reclaman los envíos recibidos que no estén en `state.claimed` y se acreditan una sola vez por dispositivo. Tabla esperada: `transfers(id text primary key, sent_at timestamptz default now(), from_wallet text, to_wallet text, coins int, note text)` con insert y select para `anon`.
 
+La URL y la clave de la base compartida se leen de `assets/js/config.js` (`window.PARLA_VISITS`) y, si el admin las guarda en el panel, mandan las de `localStorage` (`parla.visits.config`) solo en ese navegador. El SQL de las tablas `visits` y `transfers` está en `supabase/schema.sql`. Guardar la base en el panel afecta únicamente a ese navegador; para que todas las personas compartan tablas hay que rellenar `config.js`.
+
 La cuenta administrativa no paga llamadas: `window.ParlaApp.isAdmin()` expone `isAdmin()` y tanto `updateCallClock` (llamadas a anfitriones) como `billMinute`/`updateBilling` de `assets/js/p2p.js` lo consultan para no descontar monedas; el lobby P2P y la barra de cobro muestran "Cuenta administrativa" en lugar de la ventana gratis. Como anfitrión sí se sigue cobrando la ganancia normal.
 
 ## Cuenta / correo

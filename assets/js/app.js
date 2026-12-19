@@ -1330,6 +1330,9 @@
           <label class="field-label" for="visitsKey">${en ? 'Anon key' : 'Clave anon'}</label>
           <div class="field"><input class="field__input" id="visitsKey" type="text" placeholder="eyJhbGciOi…" autocomplete="off" spellcheck="false"></div>
           <button class="btn btn--secondary btn--block" type="button" id="visitsSave">${en ? 'Save database' : 'Guardar base de datos'}</button>
+          <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
+            ? 'Saving here applies to this browser only. So everyone shares the same tables, put the URL and key in assets/js/config.js.'
+            : 'Guardar aquí vale solo para este navegador. Para que todas las personas compartan las mismas tablas, pon la URL y la clave en assets/js/config.js.'}</span></p>
         </div>
         <button class="btn btn--secondary btn--block" type="button" id="adminVisitorsRefresh">${en ? 'Refresh' : 'Actualizar'}</button>
       </div>

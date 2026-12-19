@@ -218,6 +218,16 @@
     { coins: 700, price: 6.3, note: 'Ahorra 10%' },
     { coins: 1500, price: 12.75, note: 'Ahorra 15%' },
   ];
+  const CUSTOM_MIN = 100;
+  const CUSTOM_MAX = 10000;
+  let customCoins = 0;
+  let customError = '';
+
+  // Same discount tiers as the packs so a manual amount never costs more per coin.
+  const priceFor = (coins) => {
+    const rate = coins >= 1500 ? 0.85 : coins >= 700 ? 0.9 : coins >= 300 ? 0.95 : 1;
+    return Math.round(coins * 0.01 * rate * 100) / 100;
+  };
 
   const seedState = () => ({
     balance: 140,
@@ -516,6 +526,7 @@
     'Se acredita en la cuenta de esa dirección cuando abra Parla.': 'It lands on that account when they open Parla.',
     'Sin base de datos compartida, el envío queda registrado solo en este dispositivo.': 'With no shared database the send is saved on this device only.',
     'Monedas a retirar': 'Coins to withdraw',
+    'Otra cantidad, a mano': 'Another amount, by hand',
     'Todo': 'All',
     'Comisión de red': 'Network fee',
     '0 USDC · la cubre Parla': '0 USDC · covered by Parla',
@@ -618,6 +629,8 @@
     rechargeBtn: $('#rechargeBtn'),
     rechargeSummary: $('#rechargeSummary'),
     confirmRecharge: $('#confirmRecharge'),
+    customCoins: $('#customCoins'),
+    customCoinsError: $('#customCoinsError'),
     withdrawAmount: $('#withdrawAmount'),
     withdrawSummary: $('#withdrawSummary'),
     withdrawError: $('#withdrawError'),
@@ -993,7 +1006,7 @@
 
   const renderPacks = () => {
     const html = PACKS.map((pack) => {
-      const selected = pack.coins === state.selectedPack;
+      const selected = !customCoins && pack.coins === state.selectedPack;
       return `
         <button class="pack ${selected ? 'is-selected' : ''}" type="button" data-pack="${pack.coins}" aria-pressed="${selected}">
           ${pack.badge ? `<span class="badge badge--accent pack__badge">${t(pack.badge)}</span>` : ''}
@@ -1008,10 +1021,13 @@
     if (els.packs) els.packs.innerHTML = html;
     if (els.packsSheet) els.packsSheet.innerHTML = html;
 
-    const selected = PACKS.find((p) => p.coins === state.selectedPack) || PACKS[1];
-    els.rechargeBtn.textContent = `${t('Recargar')} · $${fmtDec(selected.price)}`;
-    els.rechargeSummary.textContent = `${fmtInt(selected.coins)} ${t('monedas')}`;
-    els.confirmRecharge.textContent = `${t('Pagar')} $${fmtDec(selected.price)}`;
+    const pack = PACKS.find((p) => p.coins === state.selectedPack) || PACKS[1];
+    const coins = customCoins || pack.coins;
+    const price = customCoins ? priceFor(customCoins) : pack.price;
+    els.rechargeBtn.textContent = `${t('Recargar')} · $${fmtDec(price)}`;
+    els.rechargeSummary.textContent = `${fmtInt(coins)} ${t('monedas')}`;
+    els.confirmRecharge.textContent = `${t('Pagar')} $${fmtDec(price)}`;
+    els.confirmRecharge.disabled = Boolean(customError);
   };
 
   const renderPayMethods = () => {
@@ -1536,6 +1552,7 @@
     $$('.sheet-root').forEach((sheet) => { sheet.hidden = true; });
     lastFocused = document.activeElement;
     root.hidden = false;
+    if (name === 'recharge') resetCustomAmount();
     lockScroll();
     const focusable = root.querySelector('button, [href], input, textarea');
     if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 60);
@@ -1976,21 +1993,57 @@
     openSheet('withdraw');
   };
 
+  const resetCustomAmount = () => {
+    customCoins = 0;
+    customError = '';
+    if (els.customCoins) els.customCoins.value = '';
+    if (els.customCoinsError) {
+      els.customCoinsError.textContent = '';
+      els.customCoinsError.hidden = true;
+    }
+    renderPacks();
+  };
+
+  const updateCustomAmount = () => {
+    const raw = els.customCoins.value.trim();
+    const value = Math.floor(Number(raw));
+    if (!raw) {
+      customCoins = 0;
+      customError = '';
+    } else if (!Number.isFinite(value) || value <= 0) {
+      customCoins = 0;
+      customError = state.lang === 'en' ? 'Type how many coins you want.' : 'Escribe cuántas monedas quieres.';
+    } else if (value < CUSTOM_MIN) {
+      customCoins = value;
+      customError = state.lang === 'en' ? `The minimum is ${CUSTOM_MIN} coins.` : `El mínimo son ${CUSTOM_MIN} monedas.`;
+    } else if (value > CUSTOM_MAX) {
+      customCoins = value;
+      customError = state.lang === 'en' ? `The maximum is ${fmtInt(CUSTOM_MAX)} coins.` : `El máximo son ${fmtInt(CUSTOM_MAX)} monedas.`;
+    } else {
+      customCoins = value;
+      customError = '';
+    }
+    els.customCoinsError.textContent = customError;
+    els.customCoinsError.hidden = !customError;
+    renderPacks();
+  };
+
   const confirmRecharge = () => {
     const pack = PACKS.find((p) => p.coins === state.selectedPack) || PACKS[1];
-    if (els.confirmRecharge.disabled) return;
+    const coins = customCoins || pack.coins;
+    if (els.confirmRecharge.disabled || customError || coins < CUSTOM_MIN) return;
     els.confirmRecharge.disabled = true;
     const previous = els.confirmRecharge.textContent;
     els.confirmRecharge.textContent = t('Procesando…');
 
     setTimeout(() => {
-      state.balance += pack.coins;
+      state.balance += coins;
       state.tx.unshift({
         id: uid(),
         kind: 'recharge',
-        title: `Recarga de ${fmtInt(pack.coins)} monedas`,
+        title: `${t('Recarga de')} ${fmtInt(coins)} ${t('monedas')}`,
         when: 'Ahora',
-        amount: pack.coins,
+        amount: coins,
       });
       save();
       renderBalance();
@@ -1998,7 +2051,7 @@
       els.confirmRecharge.disabled = false;
       els.confirmRecharge.textContent = previous;
       closeAllSheets();
-      toast(`Recarga lista · +${fmtInt(pack.coins)} monedas`, `Top-up complete · +${fmtInt(pack.coins)} coins`);
+      toast(`Recarga lista · +${fmtInt(coins)} monedas`, `Top-up complete · +${fmtInt(coins)} coins`);
     }, 850);
   };
 
@@ -2255,7 +2308,7 @@
     if (target.dataset.pack) {
       state.selectedPack = Number(target.dataset.pack);
       save();
-      renderPacks();
+      resetCustomAmount();
       return;
     }
 
@@ -2347,6 +2400,7 @@
 
   els.confirmWithdraw.addEventListener('click', confirmWithdraw);
   els.confirmRecharge.addEventListener('click', confirmRecharge);
+  els.customCoins.addEventListener('input', updateCustomAmount);
 
   const resizeImage = (file, width, height) => new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);

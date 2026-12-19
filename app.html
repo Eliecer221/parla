@@ -625,6 +625,14 @@
       </header>
       <div class="sheet__body">
         <div class="packs" id="packsSheet" role="group" aria-label="Paquetes de monedas"></div>
+
+        <label class="field-label" for="customCoins">Otra cantidad, a mano</label>
+        <div class="field">
+          <input class="field__input mono" id="customCoins" type="number" inputmode="numeric" min="100" max="10000" step="50" placeholder="500" autocomplete="off">
+          <span class="field__suffix">monedas</span>
+        </div>
+        <p class="field-error" id="customCoinsError" role="alert" hidden></p>
+
         <div class="pay-methods" id="payMethodsSheet" role="group" aria-label="Método de pago">
           <button class="pay-method is-selected" type="button" data-pay="USDC" aria-pressed="true">
             <span class="ms" aria-hidden="true">currency_exchange</span> USDC
@@ -1074,13 +1082,13 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-<script src="assets/js/promos.js?v=126"></script>
+<script src="assets/js/promos.js?v=127"></script>
 <script src="assets/js/vendor/peerjs.min.js"></script>
-<script src="assets/js/config.js?v=126"></script>
-<script src="assets/js/visits.js?v=126"></script>
-<script src="assets/js/transfers.js?v=126"></script>
-<script src="assets/js/app.js?v=126"></script>
-<script src="assets/js/p2p.js?v=126"></script>
+<script src="assets/js/config.js?v=127"></script>
+<script src="assets/js/visits.js?v=127"></script>
+<script src="assets/js/transfers.js?v=127"></script>
+<script src="assets/js/app.js?v=127"></script>
+<script src="assets/js/p2p.js?v=127"></script>
 <script>
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

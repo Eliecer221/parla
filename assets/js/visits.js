@@ -119,8 +119,22 @@
       .catch(() => null);
   };
 
+  // Accepts the project URL, a bare project ref, or the dashboard page URL and
+  // always stores the https://<ref>.supabase.co form the REST calls need.
+  const normalizeUrl = (value) => {
+    let url = String(value || '').trim();
+    if (!url) return '';
+    const dashboard = url.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+    if (dashboard) {
+      url = `https://${dashboard[1]}.supabase.co`;
+    } else if (!/^https?:\/\//i.test(url)) {
+      url = /^[a-z0-9]+$/i.test(url) ? `https://${url}.supabase.co` : `https://${url}`;
+    }
+    return url.replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+  };
+
   const setConfig = (url, key) => {
-    write(CONFIG_KEY, { url: String(url || '').trim(), key: String(key || '').trim() });
+    write(CONFIG_KEY, { url: normalizeUrl(url), key: String(key || '').trim() });
     return enabled();
   };
 

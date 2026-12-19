@@ -1343,9 +1343,12 @@
         <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span id="adminVisitorsNote"></span></p>
         <div id="adminVisitorsSetup" hidden>
           <label class="field-label" for="visitsUrl">${en ? 'Supabase URL' : 'URL de Supabase'}</label>
-          <div class="field"><input class="field__input" id="visitsUrl" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
-          <label class="field-label" for="visitsKey">${en ? 'Anon key' : 'Clave anon'}</label>
-          <div class="field"><input class="field__input" id="visitsKey" type="text" placeholder="eyJhbGciOi…" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><input class="field__input" id="visitsUrl" type="url" placeholder="https://tuproyecto.supabase.co" autocomplete="off" spellcheck="false"></div>
+          <label class="field-label" for="visitsKey">${en ? 'Anon or publishable key' : 'Clave anon o publishable'}</label>
+          <div class="field"><input class="field__input" id="visitsKey" type="text" placeholder="eyJhbGciOi… o sb_publishable_…" autocomplete="off" spellcheck="false"></div>
+          <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
+            ? 'Where to find them: open your project in Supabase and use the Connect button, or Settings → API Keys. The URL looks like https://tuproyecto.supabase.co; the key starts with eyJ (anon) or sb_publishable_. Paste the dashboard link too, it gets converted.'
+            : 'Dónde están: abre tu proyecto en Supabase y usa el botón Connect, o Settings → API Keys. La URL se ve así https://tuproyecto.supabase.co; la clave empieza por eyJ (anon) o sb_publishable_. También puedes pegar el enlace del panel y se convierte.'}</span></p>
           <button class="btn btn--secondary btn--block" type="button" id="visitsSave">${en ? 'Save database' : 'Guardar base de datos'}</button>
           <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span>${en
             ? 'Saving here applies to this browser only. So everyone shares the same tables, put the URL and key in assets/js/config.js.'

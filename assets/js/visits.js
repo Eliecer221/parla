@@ -165,5 +165,5 @@
     return enabled();
   };
 
-  window.ParlaVisits = { record, local, fetchRemote, setConfig, config, enabled, deviceId, check };
+  window.ParlaVisits = { record, local, fetchRemote, setConfig, config, enabled, deviceId, check, normalizeUrl };
 })();

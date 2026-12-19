@@ -1362,6 +1362,7 @@
             ? 'Open this link on another device, or in the MetaMask browser, and that device connects to the same database. It carries only the public key.'
             : 'Abre este enlace en otro dispositivo, o en el navegador de MetaMask, y ese dispositivo se conecta a la misma base. Solo lleva la clave pública.'}</span></p>
         </div>
+        <a class="btn btn--ghost btn--block" href="validar.html" target="_blank" rel="noopener">${en ? 'Open the validation page' : 'Abrir la ventana de validación'}</a>
         <button class="btn btn--secondary btn--block" type="button" id="adminVisitorsRefresh">${en ? 'Refresh' : 'Actualizar'}</button>
       </div>
 

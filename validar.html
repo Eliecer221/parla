@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF8FF">
+  <title>Parla — Validar la base de datos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230037B0'/%3E%3Cg fill='%23fff'%3E%3Crect x='14' y='26' width='6' height='12' rx='3'/%3E%3Crect x='24' y='18' width='6' height='28' rx='3'/%3E%3Crect x='34' y='22' width='6' height='20' rx='3'/%3E%3Crect x='44' y='28' width='6' height='8' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <style>
+    :root {
+      --primary: #0037B0;
+      --primary-strong: #1D4ED8;
+      --accent: #EA580C;
+      --success: #047857;
+      --error: #BA1A1A;
+      --bg: #FAF8FF;
+      --card: #FFFFFF;
+      --line: #C4C5D7;
+      --soft: #F3F2FE;
+      --text: #1A1B23;
+      --muted: #434655;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 22px;
+      padding: 24px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand svg { width: 34px; height: 34px; border-radius: 12px; }
+    .brand span { font-family: Manrope, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.15px; }
+    h1 { font-family: Manrope, sans-serif; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -0.35px; margin: 12px 0 4px; }
+    .lead { margin: 0; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(26, 27, 35, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    label { font-size: 12px; font-weight: 600; letter-spacing: 0.1px; color: var(--muted); }
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+    #key, #link { font-family: "Fira Code", monospace; font-size: 13px; }
+    .btn {
+      min-height: 48px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 120ms ease-out;
+    }
+    .btn:hover { background: var(--primary-strong); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn--ghost { color: var(--text); background: var(--card); border-color: var(--line); }
+    .btn--ghost:hover { background: var(--soft); }
+    .hint { margin: 0; font-size: 12px; color: var(--muted); }
+    .hint b { color: var(--text); }
+    h2 { font-family: Manrope, sans-serif; font-size: 17px; line-height: 22px; font-weight: 700; margin: 0; }
+    ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    ol.steps li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      align-items: start;
+      padding: 10px 12px;
+      background: var(--soft);
+      border: 1px solid transparent;
+      border-radius: 12px;
+    }
+    ol.steps li .mark {
+      width: 20px; height: 20px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      color: var(--muted); background: #FFFFFF; border: 1px solid var(--line);
+    }
+    ol.steps li .text { display: flex; flex-direction: column; gap: 2px; }
+    ol.steps li .note { font-size: 12px; line-height: 16px; color: var(--muted); }
+    li[data-state="run"] .mark { color: var(--primary); border-color: var(--primary); }
+    li[data-state="ok"] { background: #D1FAE5; border-color: #A7F3D0; }
+    li[data-state="ok"] .mark { color: #FFFFFF; background: var(--success); border-color: var(--success); }
+    li[data-state="fail"] { background: #FFDAD6; border-color: #FFB4AB; }
+    li[data-state="fail"] .mark { color: #FFFFFF; background: var(--error); border-color: var(--error); }
+    li[data-state="skip"] { opacity: 0.65; }
+    #verdict { margin: 0; font-weight: 600; }
+    #verdict.ok { color: var(--success); }
+    #verdict.fail { color: var(--error); }
+    #todo { margin: 0; padding-left: 18px; color: var(--muted); }
+    #todo li { margin-bottom: 6px; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    details { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 16px 20px; }
+    summary { cursor: pointer; font-weight: 600; }
+    details ol { padding-left: 20px; margin: 12px 0 0; color: var(--muted); }
+    details code { font-family: "Fira Code", monospace; font-size: 12px; color: var(--text); }
+    a { color: var(--primary); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0037B0"/><g fill="#fff"><rect x="14" y="26" width="6" height="12" rx="3"/><rect x="24" y="18" width="6" height="28" rx="3"/><rect x="34" y="22" width="6" height="20" rx="3"/><rect x="44" y="28" width="6" height="8" rx="3"/></g></svg>
+      <span>Parla</span>
+    </div>
+
+    <div>
+      <h1>Validar la base de datos</h1>
+      <p class="lead">Esta ventana solo hace una cosa: decirte qué falta para que los envíos y las visitas se guarden en una base compartida. Sin menús, sin monedas, sin llamadas.</p>
+    </div>
+
+    <section class="card">
+      <label for="url">URL del proyecto</label>
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://tuproyecto.supabase.co">
+      <label for="key">Clave anon o publishable</label>
+      <input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="eyJhbGciOi… o sb_publishable_…">
+      <button id="run" class="btn" type="button">Validar</button>
+      <p class="hint">Acepta la URL completa, el enlace del panel o solo la referencia del proyecto. Nunca uses la clave <b>service_role</b>.</p>
+    </section>
+
+    <section class="card" id="results" hidden>
+      <h2>Revisión</h2>
+      <ol class="steps" id="steps"></ol>
+      <p id="verdict"></p>
+      <ul id="todo" hidden></ul>
+      <div id="actions" hidden>
+        <button id="save" class="btn" type="button">Guardar en este navegador</button>
+        <div class="row">
+          <a class="btn btn--ghost" href="app.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">Abrir Parla</a>
+          <button id="copy" class="btn btn--ghost" type="button">Copiar enlace</button>
+        </div>
+        <input id="link" type="text" readonly aria-label="Enlace de configuración">
+        <p class="hint">Ese enlace deja conectado cualquier otro dispositivo, incluido el navegador de MetaMask.</p>
+      </div>
+    </section>
+
+    <details>
+      <summary>De dónde salen estos dos datos</summary>
+      <ol>
+        <li>Entra a <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">supabase.com/dashboard</a> y abre tu proyecto.</li>
+        <li>Pulsa <b>Connect</b> arriba, o ve a <b>Settings → API Keys</b>.</li>
+        <li>Copia la <b>Project URL</b> (termina en <code>.supabase.co</code>) y la clave <b>anon</b> (<code>eyJ…</code>) o <b>publishable</b> (<code>sb_publishable_…</code>).</li>
+        <li>Si la revisión dice que falta la tabla, abre <b>SQL Editor → New query</b>, pega <code>supabase/schema.sql</code> y pulsa <b>Run</b>. Vuelve aquí y valida otra vez.</li>
+      </ol>
+    </details>
+  </main>
+
+  <script src="assets/js/visits.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STEP_DEFS = [
+        { id: 'url', label: 'La URL apunta a un proyecto de Supabase' },
+        { id: 'host', label: 'El proyecto responde' },
+        { id: 'key', label: 'La clave abre la tabla de visitas' },
+        { id: 'transfers', label: 'Existe la tabla de envíos' },
+        { id: 'write', label: 'La base deja escribir una visita' },
+      ];
+
+      const $ = (sel) => document.querySelector(sel);
+      const urlInput = $('#url');
+      const keyInput = $('#key');
+      const runBtn = $('#run');
+      const results = $('#results');
+      const list = $('#steps');
+      const verdict = $('#verdict');
+      const todo = $('#todo');
+      const actions = $('#actions');
+      const linkInput = $('#link');
+
+      const normalize = (value) => (window.ParlaVisits && window.ParlaVisits.normalizeUrl
+        ? window.ParlaVisits.normalizeUrl(value)
+        : String(value || '').trim().replace(/\/+$/, ''));
+
+      const headers = (key) => ({ apikey: key, Authorization: `Bearer ${key}` });
+
+      const ask = (url, key, options) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        return fetch(url, { ...options, headers: { ...headers(key), ...(options && options.headers) }, signal: controller.signal })
+          .then((res) => ({ res }))
+          .catch((err) => ({ error: err && err.name === 'AbortError' ? 'timeout' : 'network' }))
+          .finally(() => clearTimeout(timer));
+      };
+
+      const renderSteps = () => {
+        list.innerHTML = STEP_DEFS.map((step) => `
+          <li data-step="${step.id}" data-state="idle">
+            <span class="mark" aria-hidden="true">•</span>
+            <span class="text">
+              <span>${step.label}</span>
+              <span class="note"></span>
+            </span>
+          </li>`).join('');
+      };
+
+      const setStep = (id, state, note, mark) => {
+        const li = list.querySelector(`[data-step="${id}"]`);
+        if (!li) return;
+        li.dataset.state = state;
+        li.querySelector('.mark').textContent = mark || (state === 'ok' ? '✓' : state === 'fail' ? '✕' : state === 'run' ? '…' : '•');
+        li.querySelector('.note').textContent = note || '';
+      };
+
+      const skipRest = (from) => {
+        STEP_DEFS.slice(from).forEach((step) => setStep(step.id, 'skip', 'Sin revisar', '–'));
+      };
+
+      const collect = () => {
+        const fixes = [];
+        const add = (text) => { if (!fixes.includes(text)) fixes.push(text); };
+        return { fixes, add };
+      };
+
+      const finish = (ok, fixes) => {
+        verdict.className = ok ? 'ok' : 'fail';
+        verdict.textContent = ok
+          ? 'Todo listo: la base responde, tiene las dos tablas y acepta escrituras.'
+          : 'Falta algo para que Parla guarde en la nube.';
+        todo.innerHTML = fixes.map((item) => `<li>${item}</li>`).join('');
+        todo.hidden = !fixes.length;
+        actions.hidden = !ok;
+        if (ok) {
+          const cfg = { url: normalize(urlInput.value), key: keyInput.value.trim() };
+          linkInput.value = `${location.origin}${location.pathname.replace(/validar\.html$/, 'app.html')}?db=${encodeURIComponent(cfg.url)}&key=${encodeURIComponent(cfg.key)}`;
+        }
+      };
+
+      const validate = async () => {
+        const rawUrl = urlInput.value.trim();
+        const key = keyInput.value.trim();
+        const url = normalize(rawUrl);
+        renderSteps();
+        results.hidden = false;
+        actions.hidden = true;
+        verdict.textContent = '';
+        verdict.className = '';
+        todo.hidden = true;
+        runBtn.disabled = true;
+        runBtn.textContent = 'Validando…';
+        const { fixes, add } = collect();
+
+        try {
+          if (!url || !/^https?:\/\/[^\s/]{4,}/i.test(url)) {
+            setStep('url', 'fail', 'No parece una URL. Copia la Project URL del panel de Supabase.');
+            skipRest(1);
+            add('Copia la <b>Project URL</b> del botón Connect de Supabase (termina en .supabase.co).');
+            return finish(false, fixes);
+          }
+          setStep('url', 'ok', url);
+
+          const root = await ask(`${url}/rest/v1/`, key);
+          if (root.error) {
+            setStep('host', 'fail', root.error === 'timeout' ? 'No contestó en 12 segundos.' : 'No se pudo llegar. Revisa la dirección.');
+            skipRest(2);
+            add('La URL no responde: revisa que el proyecto exista y que la copiaste completa.');
+            return finish(false, fixes);
+          }
+          if (root.res.status === 401 || root.res.status === 403) {
+            setStep('host', 'fail', `Respondió ${root.res.status}: la clave no sirve.`);
+            skipRest(2);
+            add('La clave no abre el proyecto. Copia la <b>anon</b> o <b>publishable</b>, no la service_role.');
+            return finish(false, fixes);
+          }
+          if (!root.res.ok) {
+            setStep('host', 'fail', `Respondió ${root.res.status}.`);
+            skipRest(2);
+            add('La URL responde, pero no como un proyecto de Supabase. Copia la <b>Project URL</b> completa.');
+            return finish(false, fixes);
+          }
+          setStep('host', 'ok', `Respondió ${root.res.status}`);
+
+          const visits = await ask(`${url}/rest/v1/visits?select=id&limit=1`, key);
+          if (visits.error) {
+            setStep('key', 'fail', 'No se pudo consultar.');
+            skipRest(3);
+            add('No se pudo consultar la tabla <b>visits</b>. Revisa la conexión y vuelve a intentar.');
+            return finish(false, fixes);
+          }
+          if (visits.res.status === 401 || visits.res.status === 403) {
+            setStep('key', 'fail', `Respondió ${visits.res.status}: la clave no tiene permiso.`);
+            skipRest(3);
+            add('La clave existe pero no tiene permiso: usa la <b>anon</b> o <b>publishable</b> de este mismo proyecto.');
+            return finish(false, fixes);
+          }
+          if (visits.res.status === 404) {
+            setStep('key', 'fail', 'La tabla visits no existe.');
+            skipRest(3);
+            add('Falta crear las tablas: corre <b>supabase/schema.sql</b> en SQL Editor y valida otra vez.');
+            return finish(false, fixes);
+          }
+          if (!visits.res.ok) {
+            setStep('key', 'fail', `Respondió ${visits.res.status}.`);
+            skipRest(3);
+            add(`La tabla <b>visits</b> respondió ${visits.res.status}. Revisa el proyecto.`);
+            return finish(false, fixes);
+          }
+          setStep('key', 'ok', 'Clave aceptada y tabla encontrada');
+
+          const transfers = await ask(`${url}/rest/v1/transfers?select=id&limit=1`, key);
+          if (transfers.error || transfers.res.status === 404) {
+            setStep('transfers', 'fail', 'La tabla transfers no existe.');
+            setStep('write', 'skip', 'Sin revisar', '–');
+            add('Falta la tabla <b>transfers</b>: vuelve a correr <b>supabase/schema.sql</b> completo.');
+            return finish(false, fixes);
+          }
+          if (!transfers.res.ok) {
+            setStep('transfers', 'fail', `Respondió ${transfers.res.status}.`);
+            setStep('write', 'skip', 'Sin revisar', '–');
+            add(`La tabla <b>transfers</b> respondió ${transfers.res.status}.`);
+            return finish(false, fixes);
+          }
+          setStep('transfers', 'ok', 'Encontrada');
+
+          const stamp = new Date().toISOString();
+          const write = await ask(`${url}/rest/v1/visits?on_conflict=id`, key, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify([{
+              id: 'validacion-parla',
+              seen_at: stamp,
+              lang: 'es',
+              view: 'validacion',
+              device: 'validar.html',
+              tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+            }]),
+          });
+          if (write.error) {
+            setStep('write', 'fail', 'No se pudo escribir.');
+            add('La escritura no llegó: revisa la conexión y vuelve a validar.');
+            return finish(false, fixes);
+          }
+          if (!write.res.ok) {
+            setStep('write', 'fail', `Respondió ${write.res.status}.`);
+            add('La tabla existe pero no deja escribir: vuelve a correr <b>supabase/schema.sql</b> para crear las políticas.');
+            return finish(false, fixes);
+          }
+          setStep('write', 'ok', 'Escritura aceptada (fila de prueba: validacion-parla)');
+
+          return finish(true, []);
+        } finally {
+          runBtn.disabled = false;
+          runBtn.textContent = 'Validar otra vez';
+        }
+      };
+
+      const copy = async (text) => {
+        try { await navigator.clipboard.writeText(text); return true; } catch (err) { return false; }
+      };
+
+      runBtn.addEventListener('click', validate);
+
+      $('#save').addEventListener('click', () => {
+        if (!window.ParlaVisits) return;
+        const ok = window.ParlaVisits.setConfig(urlInput.value, keyInput.value);
+        verdict.className = ok ? 'ok' : 'fail';
+        verdict.textContent = ok
+          ? 'Guardado en este navegador. Abre Parla y ya guarda en la nube.'
+          : 'No se pudo guardar: revisa la URL y la clave.';
+      });
+
+      $('#copy').addEventListener('click', () => {
+        const text = linkInput.value;
+        copy(text).then((done) => {
+          verdict.className = 'ok';
+          verdict.textContent = done ? 'Enlace copiado. Ábrelo en el otro dispositivo.' : text;
+        });
+      });
+
+      [urlInput, keyInput].forEach((input) => {
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') validate();
+        });
+      });
+
+      const params = new URLSearchParams(location.search);
+      const stored = window.ParlaVisits && window.ParlaVisits.config ? window.ParlaVisits.config() : {};
+      const fromLink = Boolean(params.get('db') || params.get('supabase'));
+      urlInput.value = params.get('db') || params.get('supabase') || stored.url || '';
+      keyInput.value = params.get('key') || params.get('dbkey') || stored.key || '';
+      if (fromLink && keyInput.value) validate();
+    })();
+  </script>
+</body>
+</html>

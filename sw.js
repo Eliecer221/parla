@@ -1,9 +1,10 @@
-const VERSION = 'parla-v32';
+const VERSION = 'parla-v34';
 
 const ASSETS = [
   './',
   './index.html',
   './app.html',
+  './validar.html',
   './manifest.webmanifest',
   './assets/css/fonts.css',
   './assets/css/app.css',

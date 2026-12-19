@@ -239,6 +239,7 @@
     platformFee: 0,
     wallet: '',
     entered: false,
+    claimed: [],
     profile: {
       name: 'Elena Vargas',
       handle: '@elena.v',
@@ -503,6 +504,17 @@
     'Elige un paquete y paga como prefieras.': 'Pick a pack and pay your way.',
     'Convierte tus monedas y recibe en Polygon.': 'Convert your coins and receive on Polygon.',
     'Disponible': 'Available',
+    'Enviar': 'Send',
+    'Enviar monedas': 'Send coins',
+    'Manda monedas a otra persona con su dirección Polygon.': 'Send coins to someone with their Polygon address.',
+    'Dirección Polygon de quien recibe': "Receiver's Polygon address",
+    'Monedas a enviar': 'Coins to send',
+    'Le llegan': 'They receive',
+    'Comisión': 'Fee',
+    '0 monedas · sin costo': '0 coins · no fee',
+    'Revisa la dirección: el envío no se puede deshacer.': 'Check the address: a send cannot be undone.',
+    'Se acredita en la cuenta de esa dirección cuando abra Parla.': 'It lands on that account when they open Parla.',
+    'Sin base de datos compartida, el envío queda registrado solo en este dispositivo.': 'With no shared database the send is saved on this device only.',
     'Monedas a retirar': 'Coins to withdraw',
     'Todo': 'All',
     'Comisión de red': 'Network fee',
@@ -610,6 +622,12 @@
     withdrawSummary: $('#withdrawSummary'),
     withdrawError: $('#withdrawError'),
     confirmWithdraw: $('#confirmWithdraw'),
+    sendAddress: $('#sendAddress'),
+    sendAmount: $('#sendAmount'),
+    sendError: $('#sendError'),
+    sendSummary: $('#sendSummary'),
+    sendNoteText: $('#sendNoteText'),
+    confirmSend: $('#confirmSend'),
     balanceUsdc: $('#balanceUsdc'),
     weekEarnings: $('#weekEarnings'),
     weekEarningsSub: $('#weekEarningsSub'),
@@ -954,6 +972,7 @@
       earning: { icon: 'trending_up', cls: 'tx-row__icon--in' },
       call: { icon: 'call', cls: 'tx-row__icon--out' },
       withdraw: { icon: 'north_east', cls: 'tx-row__icon--out' },
+      transfer: { icon: 'send', cls: tx.amount > 0 ? 'tx-row__icon--in' : 'tx-row__icon--out' },
     }[tx.kind] || { icon: 'payments', cls: '' };
 
     return `
@@ -1491,6 +1510,7 @@
     rates: 'sheetRates',
     recharge: 'sheetRecharge',
     withdraw: 'sheetWithdraw',
+    send: 'sheetSend',
     chat: 'sheetChat',
     summary: 'sheetSummary',
     profile: 'sheetProfile',
@@ -1538,6 +1558,7 @@
     save();
     renderAll();
     recordVisit();
+    claimTransfers();
     return isAdmin();
   };
 
@@ -2000,6 +2021,113 @@
     toast(`Retiro enviado · ${usdc} USDC a tu wallet`, `Withdrawal sent · ${usdc} USDC to your wallet`);
   };
 
+  const sendShared = () => Boolean(window.ParlaTransfers && window.ParlaTransfers.enabled());
+
+  const sendProblem = () => {
+    const en = state.lang === 'en';
+    const address = (els.sendAddress.value || '').trim();
+    const value = Math.round(Number(els.sendAmount.value || 0));
+    if (!address) return en ? 'Type the Polygon address of the person receiving.' : 'Escribe la dirección Polygon de quien recibe.';
+    if (!ADDR_RE.test(address)) return en ? 'That does not look like a Polygon address.' : 'Esa no parece una dirección Polygon.';
+    if (state.wallet && address.toLowerCase() === state.wallet.toLowerCase()) {
+      return en ? 'That is your own address.' : 'Esa es tu propia dirección.';
+    }
+    if (!value || value < 1) return en ? 'Send at least 1 coin.' : 'Envía al menos 1 moneda.';
+    if (value > state.balance) return en ? `You only have ${fmtInt(state.balance)} coins.` : `Solo tienes ${fmtInt(state.balance)} monedas.`;
+    return '';
+  };
+
+  const updateSendPreview = () => {
+    const value = Math.max(0, Math.round(Number(els.sendAmount.value || 0)) || 0);
+    els.sendSummary.textContent = `${fmtInt(value)} ${t('monedas')}`;
+    els.confirmSend.textContent = `${t('Enviar')} · ${fmtInt(value)} ${t('monedas')}`;
+    els.confirmSend.disabled = Boolean(sendProblem());
+  };
+
+  const validateSend = (showError = true) => {
+    const problem = sendProblem();
+    els.sendError.textContent = problem;
+    els.sendError.hidden = !problem || !showError;
+    return !problem;
+  };
+
+  const sendNoteCopy = () => (sendShared()
+    ? t('Se acredita en la cuenta de esa dirección cuando abra Parla.')
+    : t('Sin base de datos compartida, el envío queda registrado solo en este dispositivo.'));
+
+  const openSend = () => {
+    if (!state.wallet) {
+      els.walletInput.value = '';
+      els.walletError.hidden = true;
+      openSheet('wallet');
+      toast('Conecta tu dirección Polygon para enviar', 'Connect your Polygon address to send');
+      return;
+    }
+    els.sendAddress.value = '';
+    els.sendAmount.value = Math.min(20, state.balance) || 1;
+    els.sendError.hidden = true;
+    els.sendNoteText.textContent = sendNoteCopy();
+    updateSendPreview();
+    openSheet('send');
+  };
+
+  const confirmSend = () => {
+    if (!validateSend(true)) return;
+    const address = els.sendAddress.value.trim();
+    const value = Math.round(Number(els.sendAmount.value));
+
+    state.balance -= value;
+    state.tx.unshift({
+      id: uid(),
+      kind: 'transfer',
+      title: `Monedas enviadas a ${shortAddr(address)}`,
+      when: 'Ahora',
+      amount: -value,
+    });
+    save();
+    renderBalance();
+    renderTx();
+    if (window.ParlaTransfers) {
+      window.ParlaTransfers.send({ from: state.wallet, to: address, coins: value }).then((delivered) => {
+        if (delivered === false) {
+          toast(
+            'No pudimos avisar a la otra persona. El envío quedó en este dispositivo.',
+            'We could not reach the other person. The send stayed on this device.',
+          );
+        }
+      });
+    }
+    closeAllSheets();
+    toast(`Enviadas · ${fmtInt(value)} monedas a ${shortAddr(address)}`, `Sent · ${fmtInt(value)} coins to ${shortAddr(address)}`);
+  };
+
+  const claimTransfers = async () => {
+    if (!sendShared() || !state.wallet) return;
+    const rows = await window.ParlaTransfers.incoming(state.wallet);
+    if (!rows || !rows.length) return;
+    const claimed = new Set(Array.isArray(state.claimed) ? state.claimed : []);
+    let total = 0;
+    rows.forEach((row) => {
+      if (!row.id || claimed.has(row.id)) return;
+      claimed.add(row.id);
+      total += row.coins;
+      state.tx.unshift({
+        id: uid(),
+        kind: 'transfer',
+        title: `Monedas recibidas de ${shortAddr(row.from)}`,
+        when: 'Ahora',
+        amount: row.coins,
+      });
+    });
+    if (!total) return;
+    state.claimed = Array.from(claimed).slice(-200);
+    state.balance += total;
+    save();
+    renderBalance();
+    renderTx();
+    toast(`Recibiste ${fmtInt(total)} monedas`, `You received ${fmtInt(total)} coins`);
+  };
+
   /* ========================================================================
      Theme
      ======================================================================== */
@@ -2077,6 +2205,7 @@
     if (target.dataset.open) {
       const name = target.dataset.open;
       if (name === 'withdraw') openWithdraw();
+      else if (name === 'send') openSend();
       else if (name === 'access') openAccess();
       else if (name === 'recharge') openSheet('recharge');
       else if (name === 'wallet') {
@@ -2143,6 +2272,16 @@
       return;
     }
 
+    if (target.dataset.sendAmount) {
+      const value = target.dataset.sendAmount === 'max'
+        ? state.balance
+        : Number(target.dataset.sendAmount);
+      els.sendAmount.value = value;
+      updateSendPreview();
+      validateSend(true);
+      return;
+    }
+
     if (target.dataset.amount) {
       const value = target.dataset.amount === 'max'
         ? state.balance
@@ -2192,6 +2331,16 @@
     updateWithdrawPreview();
     validateWithdraw(Number(els.withdrawAmount.value) > state.balance);
   });
+
+  els.sendAmount.addEventListener('input', () => {
+    updateSendPreview();
+    validateSend(Number(els.sendAmount.value) > state.balance);
+  });
+  els.sendAddress.addEventListener('input', () => {
+    updateSendPreview();
+    validateSend(els.sendAddress.value.trim().length > 0);
+  });
+  els.confirmSend.addEventListener('click', confirmSend);
 
   els.confirmWithdraw.addEventListener('click', confirmWithdraw);
   els.confirmRecharge.addEventListener('click', confirmRecharge);
@@ -2586,4 +2735,5 @@
   updateLocalTimes();
   setInterval(updateLocalTimes, 60000);
   recordVisit();
+  claimTransfers();
 })();

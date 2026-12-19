@@ -878,6 +878,7 @@ p, h1, h2, h3, h4 { margin: 0; }
   gap: 8px;
   margin-top: 10px;
 }
+.balance-card__actions--single { grid-template-columns: 1fr; margin-top: 8px; }
 .balance-card__actions .btn { min-height: 42px; padding-inline: 10px; font-size: 13px; }
 
 .earnings-card {

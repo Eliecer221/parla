@@ -178,6 +178,12 @@
               Retirar USDC
             </button>
           </div>
+          <div class="balance-card__actions balance-card__actions--single">
+            <button class="btn btn--ghost-inverse" type="button" data-open="send">
+              <span class="ms" aria-hidden="true">send</span>
+              Enviar monedas
+            </button>
+          </div>
         </div>
 
         <div class="earnings-card">
@@ -697,6 +703,57 @@
     </div>
   </div>
 
+  <div class="sheet-root" id="sheetSend" hidden>
+    <div class="scrim" data-close-sheet></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+      <div class="sheet__grabber" aria-hidden="true"></div>
+      <header class="sheet__head">
+        <div>
+          <h2 class="headline-md" id="sendTitle">Enviar monedas</h2>
+          <p class="label-sm muted">Manda monedas a otra persona con su dirección Polygon.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Cerrar">
+          <span class="ms" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="sheet__body">
+        <div class="withdraw-balance">
+          <span class="label-sm muted">Disponible</span>
+          <span class="mono"><span data-balance>140</span> monedas</span>
+        </div>
+
+        <label class="field-label" for="sendAddress">Dirección Polygon de quien recibe</label>
+        <div class="field">
+          <input class="field__input mono" id="sendAddress" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" placeholder="0x…">
+        </div>
+
+        <label class="field-label" for="sendAmount">Monedas a enviar</label>
+        <div class="field">
+          <input class="field__input mono" id="sendAmount" type="number" inputmode="numeric" min="1" step="1" value="20">
+          <span class="field__suffix">monedas</span>
+        </div>
+        <div class="quick-amounts">
+          <button class="chip chip--sm" type="button" data-send-amount="20">20</button>
+          <button class="chip chip--sm" type="button" data-send-amount="50">50</button>
+          <button class="chip chip--sm" type="button" data-send-amount="max">Todo</button>
+        </div>
+
+        <div class="summary-line">
+          <span class="label-md muted">Le llegan</span>
+          <span class="mono" id="sendSummary">20 monedas</span>
+        </div>
+        <div class="summary-line summary-line--soft">
+          <span class="label-sm muted">Comisión</span>
+          <span class="label-sm success">0 monedas · sin costo</span>
+        </div>
+
+        <p class="field-error" id="sendError" role="alert" hidden></p>
+        <button class="btn btn--primary btn--block" type="button" id="confirmSend">Enviar · 20 monedas</button>
+        <p class="manual-note"><span class="ms" aria-hidden="true">info</span><span id="sendNoteText">Revisa la dirección: el envío no se puede deshacer.</span></p>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet-root" id="sheetChat" hidden>
     <div class="scrim" data-close-sheet></div>
     <div class="sheet sheet--chat" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
@@ -1017,11 +1074,12 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
-<script src="assets/js/promos.js?v=122"></script>
+<script src="assets/js/promos.js?v=125"></script>
 <script src="assets/js/vendor/peerjs.min.js"></script>
-<script src="assets/js/visits.js?v=122"></script>
-<script src="assets/js/app.js?v=122"></script>
-<script src="assets/js/p2p.js?v=122"></script>
+<script src="assets/js/visits.js?v=125"></script>
+<script src="assets/js/transfers.js?v=125"></script>
+<script src="assets/js/app.js?v=125"></script>
+<script src="assets/js/p2p.js?v=125"></script>
 <script>
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

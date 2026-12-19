@@ -276,50 +276,33 @@
           }
           setStep('url', 'ok', url);
 
-          const root = await ask(`${url}/rest/v1/`, key);
-          if (root.error) {
-            setStep('host', 'fail', root.error === 'timeout' ? 'No contestó en 12 segundos.' : 'No se pudo llegar. Revisa la dirección.');
+          // The OpenAPI root at /rest/v1/ only answers secret keys, so the probe
+          // goes straight to the table: 404 there means "no tables yet", not "bad key".
+          const probe = await ask(`${url}/rest/v1/visits?select=id&limit=1`, key);
+          if (probe.error) {
+            setStep('host', 'fail', probe.error === 'timeout' ? 'No contestó en 12 segundos.' : 'No se pudo llegar. Revisa la dirección.');
             skipRest(2);
             add('La URL no responde: revisa que el proyecto exista y que la copiaste completa.');
             return finish(false, fixes);
           }
-          if (root.res.status === 401 || root.res.status === 403) {
-            setStep('host', 'fail', `Respondió ${root.res.status}: la clave no sirve.`);
+          if (probe.res.status === 401 || probe.res.status === 403) {
+            setStep('host', 'fail', `Respondió ${probe.res.status}: la clave no sirve.`);
             skipRest(2);
             add('La clave no abre el proyecto. Copia la <b>anon</b> o <b>publishable</b>, no la service_role.');
             return finish(false, fixes);
           }
-          if (!root.res.ok) {
-            setStep('host', 'fail', `Respondió ${root.res.status}.`);
-            skipRest(2);
-            add('La URL responde, pero no como un proyecto de Supabase. Copia la <b>Project URL</b> completa.');
-            return finish(false, fixes);
-          }
-          setStep('host', 'ok', `Respondió ${root.res.status}`);
+          setStep('host', 'ok', probe.res.status === 404 ? 'Respondió y aceptó la clave' : `Respondió ${probe.res.status}`);
 
-          const visits = await ask(`${url}/rest/v1/visits?select=id&limit=1`, key);
-          if (visits.error) {
-            setStep('key', 'fail', 'No se pudo consultar.');
-            skipRest(3);
-            add('No se pudo consultar la tabla <b>visits</b>. Revisa la conexión y vuelve a intentar.');
-            return finish(false, fixes);
-          }
-          if (visits.res.status === 401 || visits.res.status === 403) {
-            setStep('key', 'fail', `Respondió ${visits.res.status}: la clave no tiene permiso.`);
-            skipRest(3);
-            add('La clave existe pero no tiene permiso: usa la <b>anon</b> o <b>publishable</b> de este mismo proyecto.');
-            return finish(false, fixes);
-          }
-          if (visits.res.status === 404) {
+          if (probe.res.status === 404) {
             setStep('key', 'fail', 'La tabla visits no existe.');
             skipRest(3);
             add('Falta crear las tablas: corre <b>supabase/schema.sql</b> en SQL Editor y valida otra vez.');
             return finish(false, fixes);
           }
-          if (!visits.res.ok) {
-            setStep('key', 'fail', `Respondió ${visits.res.status}.`);
+          if (!probe.res.ok) {
+            setStep('key', 'fail', `Respondió ${probe.res.status}.`);
             skipRest(3);
-            add(`La tabla <b>visits</b> respondió ${visits.res.status}. Revisa el proyecto.`);
+            add(`La tabla <b>visits</b> respondió ${probe.res.status}. Revisa el proyecto.`);
             return finish(false, fixes);
           }
           setStep('key', 'ok', 'Clave aceptada y tabla encontrada');
